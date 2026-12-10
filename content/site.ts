@@ -62,8 +62,7 @@ export const club = {
     postalCode: "41400", // TODO: posta kodunu doğrulayın
     country: "TR",
     phones: [
-      { label: "Kulüp Hattı", display: "0542 410 69 69", tel: "+905424106969" },
-      { label: "Akademi / Kayıt", display: "0531 329 61 69", tel: "+905313296169" },
+      { label: "Kulüp & Kayıt Hattı", display: "0542 410 69 69", tel: "+905424106969" },
     ],
     email: "kocaelialtincagspor@hotmail.com",
     /** Harita araması (Google Maps embed, API anahtarı gerektirmez) */
@@ -354,7 +353,7 @@ export const news: NewsItem[] = [
     body: [
       "Kocaeli Altınçağ Spor Kulübü Futbol Akademisi olarak 5–14 yaş aralığındaki çocuklarımıza temel futbol eğitimi, koordinasyon ve takım bilinci kazandırıyoruz.",
       "Yaş gruplarına göre planlanan antrenman programlarımızla sporcularımız hem fiziksel hem de mental olarak gelişim gösteriyor; ilerleyen yaşlarda TFF resmî liglerinde forma giyme şansı yakalıyor.",
-      "Ön kayıt için sitemizdeki 'Ön Kayıt' butonunu kullanabilir veya 0531 329 61 69 / 0542 410 69 69 numaralarından bize ulaşabilirsiniz.",
+      "Ön kayıt için sitemizdeki 'Ön Kayıt' butonunu kullanabilir veya 0542 410 69 69 numarasından bize ulaşabilirsiniz.",
     ],
   },
   {
@@ -457,6 +456,6 @@ export const preRegisterFaq = [
   },
   {
     q: "Sorularım için kimi arayabilirim?",
-    a: "Akademi ve kayıt için 0531 329 61 69, kulüp hattı için 0542 410 69 69 numaralarını arayabilirsiniz.",
+    a: "Tüm kayıt ve kulüp soruları için 0542 410 69 69 numarasından bize ulaşabilirsiniz.",
   },
 ];
