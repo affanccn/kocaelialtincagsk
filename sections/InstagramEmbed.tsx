@@ -1,29 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { club } from "@/content/site";
 import { Logo } from "@/components/ui/Logo";
 import { InstagramIcon } from "@/components/ui/Icons";
 
 /**
- * Instagram embed yüklenmezse veya tarayıcı/Instagram tarafından engellenirse
- * şık kulüp yedek görünümüne geçer.
+ * Instagram profil embed'i. Yalnızca gerçek bir yükleme hatası (onError)
+ * oluşursa kulüp yedek kartını gösterir.
  */
 export function InstagramEmbed() {
   const ig = club.social.instagram;
   const embedUrl = `https://www.instagram.com/${ig.handle}/embed/`;
-  const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      setLoaded((isLoaded) => {
-        if (!isLoaded) setFailed(true);
-        return isLoaded;
-      });
-    }, 6500);
-    return () => window.clearTimeout(t);
-  }, []);
 
   return (
     <div className="card overflow-hidden border-gold/25 bg-pitch-950/95 p-3 shadow-[0_25px_70px_-20px_rgba(0,0,0,0.9)] sm:p-4">
@@ -59,7 +48,6 @@ export function InstagramEmbed() {
             title={`@${ig.handle} Instagram gönderileri`}
             src={embedUrl}
             loading="lazy"
-            onLoad={() => setLoaded(true)}
             onError={() => setFailed(true)}
             style={{ colorScheme: "dark" }}
             className="h-[460px] w-full border-0 brightness-[0.9] contrast-[1.04] sm:h-[520px]"
