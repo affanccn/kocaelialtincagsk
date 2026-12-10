@@ -106,7 +106,6 @@ export async function fetchLatestKaskfMatches(): Promise<{
   matches: Match[];
 }> {
   const pageRes = await fetch(KASKF_URL, {
-    cache: "no-store",
     headers: { "User-Agent": "Mozilla/5.0 (compatible; AltincagSK/1.0)" },
   });
   if (!pageRes.ok) {
@@ -135,7 +134,6 @@ export async function fetchLatestKaskfMatches(): Promise<{
   const dlRes = await fetch(KASKF_DOWNLOAD_URL, {
     method: "POST",
     body: body.toString(),
-    cache: "no-store",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
       "User-Agent": "Mozilla/5.0 (compatible; AltincagSK/1.0)",
