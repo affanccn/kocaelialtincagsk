@@ -102,7 +102,7 @@ export default function ClubPage() {
       <section className="section border-t border-chalk/10">
         <div className="container">
           <SectionHeading index="04" eyebrow="Yönetim" title="YÖNETİM KURULU" />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid max-w-3xl gap-5 sm:grid-cols-2">
             {management.map((person, i) => (
               <Reveal key={`${person.role}-${i}`} delay={i * 0.07} className="card p-6">
                 <div className="flex items-start justify-between gap-2">

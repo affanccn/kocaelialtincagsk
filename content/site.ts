@@ -191,10 +191,8 @@ export const timeline: TimelineItem[] = [
 export type Person = { name: string; role: string; photo?: string; placeholder?: boolean };
 
 export const management: Person[] = [
-  { name: "Şamil Ayyıldız", role: "Kulüp Başkanı" }, // Kaynak: TFF
-  { name: "İsim Soyisim", role: "Başkan Yardımcısı", placeholder: true },
-  { name: "İsim Soyisim", role: "Genel Sekreter", placeholder: true },
-  { name: "İsim Soyisim", role: "Sportif Direktör", placeholder: true },
+  { name: "Şamil Ayyıldız", role: "Kulüp Başkanı" },
+  { name: "Arda Yıldırım", role: "Başkan Yardımcısı" },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -348,48 +346,48 @@ export type NewsItem = {
 
 export const news: NewsItem[] = [
   {
-    slug: "futbol-akademisi-kayitlari-acik",
-    title: "Futbol Akademisi Kayıtları Açık",
-    date: "2026-12-01",
+    slug: "futbol-akademisi-kayitlari-devam-ediyor",
+    title: "5–14 Yaş Futbol Akademisi Kayıtları Devam Ediyor",
+    date: "2026-12-08",
     category: "Akademi",
-    excerpt: "5–14 yaş altyapı gruplarımıza kayıtlar devam ediyor. Ön kayıt formunu doldurun, sizi arayalım.",
+    excerpt: "Gebze'de 5–14 yaş arası genç yetenekler için futbol akademisi kayıtlarımız tüm hızıyla sürüyor.",
     body: [
-      "Kocaeli Altınçağ Spor Kulübü Futbol Akademisi'ne kayıtlar devam ediyor. 5–14 yaş arası çocuklar için yaş gruplarına göre antrenman programları uygulanıyor.",
-      "Akademimizdeki oyuncular yaşlarına uygun kategorilerde TFF resmî lig maçlarına katılma fırsatı buluyor.",
-      "Ön kayıt için sitemizdeki 'Ön Kayıt' butonunu kullanabilir ya da kulübümüzü arayabilirsiniz: 0531 329 61 69 / 0542 410 69 69.",
+      "Kocaeli Altınçağ Spor Kulübü Futbol Akademisi olarak 5–14 yaş aralığındaki çocuklarımıza temel futbol eğitimi, koordinasyon ve takım bilinci kazandırıyoruz.",
+      "Yaş gruplarına göre planlanan antrenman programlarımızla sporcularımız hem fiziksel hem de mental olarak gelişim gösteriyor; ilerleyen yaşlarda TFF resmî liglerinde forma giyme şansı yakalıyor.",
+      "Ön kayıt için sitemizdeki 'Ön Kayıt' butonunu kullanabilir veya 0531 329 61 69 / 0542 410 69 69 numaralarından bize ulaşabilirsiniz.",
     ],
   },
   {
-    slug: "on-kayitlar-artik-online",
-    title: "Ön Kayıtlar Artık Online",
-    date: "2026-11-20",
-    category: "Duyuru",
-    excerpt: "Spor Akademik altyapısıyla ön kayıt formunu telefonunuzdan birkaç dakikada doldurabilirsiniz.",
-    body: [
-      "Kulübümüze ön kayıtlar artık online olarak alınıyor. Formu doldurduktan sonra kulübümüz sizinle iletişime geçecek.",
-      "Ön kayıt sayfamızdaki QR kodu telefonunuzla okutarak da forma doğrudan ulaşabilirsiniz.",
-    ],
-  },
-  {
-    slug: "u14-takimimizdan-galibiyet",
-    title: "U14 Takımımızdan Galibiyet",
-    date: "2026-11-15",
+    slug: "u17-takimimiz-deplasmandan-puanla-dondu",
+    title: "U-17 Takımımız Deplasmandan Puanla Döndü",
+    date: "2026-12-06",
     category: "Maç",
-    excerpt: "U14 takımımız hafta sonu oynadığı lig mücadelesinden sahada yüksek tempo ve takım oyunuyla galip ayrıldı.",
+    excerpt: "U-17 7. Grup'ta mücadele eden takımımız, yüksek tempolu geçen karşılaşmada 3-3 berabere kalarak hanesine önemli bir puan yazdırdı.",
     body: [
-      "Kocaeli Altınçağ Spor Kulübü U14 takımımız, hafta sonu oynanan resmî lig karşılaşmasında disiplinli oyunuyla sahadan galibiyetle ayrıldı.",
-      "Tüm oyuncularımızı ve teknik ekibimizi tebrik ediyor, önümüzdeki maçlarda başarılar diliyoruz.",
+      "Kocaeli U-17 7. Grup 9. hafta mücadelesinde deplasmanda Gebze Balkanspor ile karşılaşan takımımız, izleyenlere bol gollü ve heyecanlı bir mücadele izletti.",
+      "Son düdüğe kadar oyun disiplininden kopmayan genç oyuncularımızı ve teknik ekibimizi tebrik ediyor, önümüzdeki hafta oynanacak Darıca Kültür ve Martı Spor karşılaşmasında başarılar diliyoruz.",
     ],
   },
   {
-    slug: "sezon-acilis-antrenmani",
-    title: "Sezon Açılış Antrenmanı",
-    date: "2026-09-01",
-    category: "Kulüp",
-    excerpt: "Yeni sezon hazırlıklarımız tüm altyapı yaş gruplarımız ve A takımımızla birlikte sahada başladı.",
+    slug: "online-on-kayit-sistemi-yayinda",
+    title: "Online Ön Kayıt Sistemi Yayında",
+    date: "2026-11-28",
+    category: "Duyuru",
+    excerpt: "Velilerimiz artık Spor Akademik altyapısıyla ön kayıt formunu telefonlarından saniyeler içinde doldurabiliyor.",
     body: [
-      "Yeni sezon hazırlıklarımız Gebze'de tüm yaş gruplarımızın katılımıyla başladı.",
-      "Futbol akademimize katılmak isteyen 5–14 yaş arası sporcularımız online ön kayıt formunu doldurarak başvurabilir.",
+      "Kulübümüze katılmak isteyen sporcular ve veliler için kayıt sürecini kolaylaştırdık. Sitemizin her sayfasında yer alan 'Ön Kayıt' butonu veya /on-kayit sayfasındaki QR kod üzerinden forma doğrudan ulaşabilirsiniz.",
+      "Formu doldurduktan sonra kulüp yetkililerimiz uygun yaş grubu ve antrenman günleri hakkında sizinle iletişime geçecektir.",
+    ],
+  },
+  {
+    slug: "hafta-sonu-altyapi-mac-programi",
+    title: "Hafta Sonu Altyapı Maçlarımız Pelitli Stadı'nda",
+    date: "2026-11-20",
+    category: "Kulüp",
+    excerpt: "U-12 ve U-17 takımlarımız hafta sonu Gebze Pelitli Stadı'nda sahaya çıkıyor. Tüm ailelerimizi tribüne bekliyoruz.",
+    body: [
+      "KASKF haftalık maç programına göre altyapı takımlarımız bu hafta sonu Gebze Pelitli Stadı'nda önemli lig karşılaşmalarına çıkacak.",
+      "Güncel maç saatlerini ve canlı puan durumunu sitemizin Maçlar bölümünden takip edebilir, tribünde çocuklarımıza destek olabilirsiniz.",
     ],
   },
 ];
