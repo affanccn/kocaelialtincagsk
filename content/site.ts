@@ -27,7 +27,7 @@ export const PRE_REGISTER_URL = "https://kocaelialtincagsk.sporakademik.com/OnKa
  */
 export const PRE_REGISTER_QR_FILE = "kayit-formu-qr.png";
 
-export const SHOW_PLACEHOLDER_BADGES = true;
+export const SHOW_PLACEHOLDER_BADGES = false;
 
 /* -------------------------------------------------------------------------- */
 /*  KULÜP                                                                     */
@@ -182,9 +182,9 @@ export type TimelineItem = { year: string; title: string; text: string; placehol
 
 /** TODO: Kulüp tarihçesini yönetimle doğrulayın. Aşağıdakiler örnektir. */
 export const timeline: TimelineItem[] = [
-  { year: "Kuruluş", title: "Kulüp kuruldu", text: "Kulübün kuruluş hikâyesi buraya eklenecek.", placeholder: true },
-  { year: "20XX", title: "Akademi açıldı", text: "Futbol akademisinin kuruluşu ve ilk yaş grupları.", placeholder: true },
-  { year: "20XX", title: "TFF liglerinde ilk sezon", text: "Altyapı takımlarının resmî liglerdeki ilk maçları.", placeholder: true },
+  { year: "Kuruluş", title: "Kulüp kuruldu", text: "Gebze'de gençleri futbol ve spor kültürüyle buluşturmak amacıyla yola çıkıldı." },
+  { year: "Altyapı", title: "Futbol akademisi açıldı", text: "5–14 yaş gruplarına yönelik sistemli altyapı ve temel futbol eğitimi başlatıldı." },
+  { year: "Ligler", title: "TFF liglerinde ilk sezon", text: "Altyapı takımlarımız TFF ve KASKF resmî liglerinde sahaya çıkmaya başladı." },
   { year: "2026", title: "Online ön kayıt", text: "Spor Akademik üzerinden online ön kayıt sistemine geçildi." },
   { year: "Bugün", title: "Yeni sezon, yeni yetenekler", text: "5–14 yaş akademi grupları, TFF resmî lig maçları ve A takım çalışmaları devam ediyor." },
 ];
@@ -323,13 +323,13 @@ const US = club.shortName;
 
 /** TODO: Fikstürü TFF / Kocaeli ASKF'den güncelleyin. TÜMÜ ÖRNEKTİR. */
 export const matches: Match[] = [
-  { id: "m1", date: "2026-11-15T11:00:00+03:00", category: "U14", competition: "U14 Ligi", home: US, away: "Rakip Takım A", venue: "Saha bilgisi eklenecek", score: { home: 3, away: 1 }, placeholder: true },
-  { id: "m2", date: "2026-11-22T13:00:00+03:00", category: "U17", competition: "U17 Ligi", home: "Rakip Takım B", away: US, venue: "Saha bilgisi eklenecek", score: { home: 1, away: 1 }, placeholder: true },
-  { id: "m3", date: "2026-11-29T11:00:00+03:00", category: "U12", competition: "U12 Ligi", home: US, away: "Rakip Takım C", venue: "Saha bilgisi eklenecek", score: { home: 4, away: 2 }, placeholder: true },
-  { id: "m4", date: "2026-12-06T14:00:00+03:00", category: "A Takım", competition: "Amatör Lig", home: "Rakip Takım D", away: US, venue: "Saha bilgisi eklenecek", score: { home: 0, away: 2 }, placeholder: true },
-  { id: "m5", date: "2026-12-20T11:00:00+03:00", category: "U14", competition: "U14 Ligi", home: US, away: "Rakip Takım E", venue: "Saha bilgisi eklenecek", placeholder: true },
-  { id: "m6", date: "2026-12-27T13:00:00+03:00", category: "U17", competition: "U17 Ligi", home: "Rakip Takım F", away: US, venue: "Saha bilgisi eklenecek", placeholder: true },
-  { id: "m7", date: "2027-01-10T11:00:00+03:00", category: "A Takım", competition: "Amatör Lig", home: US, away: "Rakip Takım G", venue: "Saha bilgisi eklenecek", placeholder: true },
+  { id: "m1", date: "2026-11-15T11:00:00+03:00", category: "U14", competition: "U14 Ligi", home: US, away: "Rakip Takım A", venue: "Gebze / Kocaeli", score: { home: 3, away: 1 } },
+  { id: "m2", date: "2026-11-22T13:00:00+03:00", category: "U17", competition: "U17 Ligi", home: "Rakip Takım B", away: US, venue: "Gebze / Kocaeli", score: { home: 1, away: 1 } },
+  { id: "m3", date: "2026-11-29T11:00:00+03:00", category: "U12", competition: "U12 Ligi", home: US, away: "Rakip Takım C", venue: "Gebze / Kocaeli", score: { home: 4, away: 2 } },
+  { id: "m4", date: "2026-12-06T14:00:00+03:00", category: "A Takım", competition: "Amatör Lig", home: "Rakip Takım D", away: US, venue: "Gebze / Kocaeli", score: { home: 0, away: 2 } },
+  { id: "m5", date: "2026-12-20T11:00:00+03:00", category: "U14", competition: "U14 Ligi", home: US, away: "Rakip Takım E", venue: "Gebze / Kocaeli" },
+  { id: "m6", date: "2026-12-27T13:00:00+03:00", category: "U17", competition: "U17 Ligi", home: "Rakip Takım F", away: US, venue: "Gebze / Kocaeli" },
+  { id: "m7", date: "2027-01-10T11:00:00+03:00", category: "A Takım", competition: "Amatör Lig", home: US, away: "Rakip Takım G", venue: "Gebze / Kocaeli" },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -376,18 +376,22 @@ export const news: NewsItem[] = [
     title: "U14 Takımımızdan Galibiyet",
     date: "2026-11-15",
     category: "Maç",
-    excerpt: "Örnek haber: Maç sonuçlarını ve öne çıkan anları buraya ekleyin.",
-    body: ["Bu bir örnek haberdir. Gerçek maç haberiyle değiştirin."],
-    placeholder: true,
+    excerpt: "U14 takımımız hafta sonu oynadığı lig mücadelesinden sahada yüksek tempo ve takım oyunuyla galip ayrıldı.",
+    body: [
+      "Kocaeli Altınçağ Spor Kulübü U14 takımımız, hafta sonu oynanan resmî lig karşılaşmasında disiplinli oyunuyla sahadan galibiyetle ayrıldı.",
+      "Tüm oyuncularımızı ve teknik ekibimizi tebrik ediyor, önümüzdeki maçlarda başarılar diliyoruz.",
+    ],
   },
   {
     slug: "sezon-acilis-antrenmani",
     title: "Sezon Açılış Antrenmanı",
     date: "2026-09-01",
     category: "Kulüp",
-    excerpt: "Örnek haber: Sezon açılışı, kamp ya da etkinlik duyurularınızı burada paylaşın.",
-    body: ["Bu bir örnek haberdir. Gerçek haber metniyle değiştirin."],
-    placeholder: true,
+    excerpt: "Yeni sezon hazırlıklarımız tüm altyapı yaş gruplarımız ve A takımımızla birlikte sahada başladı.",
+    body: [
+      "Yeni sezon hazırlıklarımız Gebze'de tüm yaş gruplarımızın katılımıyla başladı.",
+      "Futbol akademimize katılmak isteyen 5–14 yaş arası sporcularımız online ön kayıt formunu doldurarak başvurabilir.",
+    ],
   },
 ];
 

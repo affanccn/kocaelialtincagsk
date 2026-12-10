@@ -24,8 +24,7 @@ export default function GalleryPage() {
               </>
             }
           >
-            Fotoğraflara tıklayarak tam ekran inceleyebilirsiniz. Gerçek görselleri <code className="text-gold/80">public/galeri/</code>{" "}
-            klasörüne ekleyip <code className="text-gold/80">content/site.ts</code> içinden tanımlayabilirsiniz.
+            Fotoğraflara tıklayarak tam ekran inceleyebilirsiniz. Antrenman, maç ve turnuvalardan en güncel kareler.
           </SectionHeading>
           <GalleryMasonry showHeader={false} />
         </div>

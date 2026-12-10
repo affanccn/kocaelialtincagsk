@@ -19,6 +19,10 @@ next-env.d.ts
 # vercel
 .vercel
 
+# local gallery uploads
+/public/galeri/uploads/
+/content/gallery-uploads.json
+
 # misc
 .DS_Store
 Thumbs.db
