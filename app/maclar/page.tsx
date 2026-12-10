@@ -18,7 +18,7 @@ export const metadata = buildMetadata({
 });
 
 export default async function MatchesPage() {
-  const { next, upcoming, played } = await getLiveMatches();
+  const { next, upcoming, played, sourceFile } = await getLiveMatches();
 
   return (
     <div className="pt-[var(--header-h)]">
@@ -34,7 +34,12 @@ export default async function MatchesPage() {
               </>
             }
           >
-            Sıradaki karşılaşmalar, geri sayım ve sezon sonuçları.
+            Haftalık fikstür ve son maç skorları KASKF&apos;den otomatik olarak güncellenir.
+            {sourceFile && (
+              <span className="mt-2 block font-condensed text-xs uppercase tracking-[0.2em] text-gold">
+                Kaynak: KASKF ({sourceFile})
+              </span>
+            )}
           </SectionHeading>
 
           {/* Öne çıkan sonraki maç */}
@@ -109,7 +114,7 @@ export default async function MatchesPage() {
                         {m.category} · {m.competition}
                       </span>
                       <div className="flex items-center gap-2">
-                        <span>{formatDate(m.date)}</span>
+                        <span>{m.weekLabel || formatDate(m.date)}</span>
                         <PlaceholderBadge show={m.placeholder} />
                       </div>
                     </div>

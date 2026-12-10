@@ -212,3 +212,98 @@ async function fetchLeagueStandings(cfg: LeagueConfig): Promise<LeagueStandings>
 export async function getAllStandings(): Promise<LeagueStandings[]> {
   return Promise.all(TRACKED_LEAGUES.map(fetchLeagueStandings));
 }
+
+export type KaskfResultMatch = {
+  id: string;
+  category: string;
+  competition: string;
+  weekLabel: string;
+  home: string;
+  away: string;
+  score: { home: number; away: number };
+};
+
+function parseFixturesHtml(html: string, cfg: LeagueConfig): KaskfResultMatch[] {
+  const tableMatch = html.match(/<table[^>]*class="[^"]*fixtures[^"]*"[^>]*>([\s\S]*?)<\/table>/i);
+  if (!tableMatch) return [];
+
+  const weekMatch = html.match(/<a[^>]*class="active"[^>]*>([^<]+)<\/a>/i);
+  const weekLabel = weekMatch ? decodeHtml(weekMatch[1]) : "";
+
+  const tbodyMatch = tableMatch[1].match(/<tbody[^>]*>([\s\S]*?)<\/tbody>/i);
+  const body = tbodyMatch ? tbodyMatch[1] : tableMatch[1];
+
+  const results: KaskfResultMatch[] = [];
+  const trMatches = Array.from(body.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi));
+
+  for (const tr of trMatches) {
+    const rowHtml = tr[1];
+    const homeM = rowHtml.match(/<td[^>]*class="[^"]*home[^"]*"[^>]*>([\s\S]*?)<\/td>/i);
+    const awayM = rowHtml.match(/<td[^>]*class="[^"]*away[^"]*"[^>]*>([\s\S]*?)<\/td>/i);
+    const scores = Array.from(rowHtml.matchAll(/<td[^>]*class="[^"]*score[^"]*"[^>]*>([\s\S]*?)<\/td>/gi)).map((m) =>
+      decodeHtml(m[1]),
+    );
+
+    if (!homeM || !awayM || scores.length < 2) continue;
+    const rawHome = decodeHtml(homeM[1]);
+    const rawAway = decodeHtml(awayM[1]);
+    if (!TEAM_PATTERN.test(rawHome) && !TEAM_PATTERN.test(rawAway)) continue;
+
+    const hs = parseInt(scores[0], 10);
+    const as = parseInt(scores[1], 10);
+    if (Number.isNaN(hs) || Number.isNaN(as)) continue;
+
+    results.push({
+      id: `kaskf-res-${cfg.id}-${weekLabel.replace(/\D/g, "") || "cur"}`,
+      category: cfg.shortLabel,
+      competition: cfg.label,
+      weekLabel,
+      home: TEAM_PATTERN.test(rawHome) ? "Altınçağ SK" : rawHome,
+      away: TEAM_PATTERN.test(rawAway) ? "Altınçağ SK" : rawAway,
+      score: { home: hs, away: as },
+    });
+  }
+
+  return results;
+}
+
+/** Takip edilen liglerin KASKF'deki son tamamlanan Altınçağ maç skorlarını otomatik çeker. */
+export async function getRecentKaskfResults(): Promise<KaskfResultMatch[]> {
+  const baseUrl = "https://www.kaskf.org/PuanDurumuWidget/Detay";
+  const activeLeagues = TRACKED_LEAGUES.filter((l) => l.ligId !== null);
+
+  const lists = await Promise.all(
+    activeLeagues.map(async (cfg) => {
+      try {
+        const url = `${baseUrl}?kategoriId=${cfg.kategoriId}&ligId=${cfg.ligId}`;
+        const res = await fetch(url, {
+          next: { revalidate: 3600 },
+          headers: { "User-Agent": "Mozilla/5.0 (compatible; AltincagSK/1.0)" },
+        });
+        if (!res.ok) return [];
+        const html = await res.text();
+        let found = parseFixturesHtml(html, cfg);
+
+        // Aktif haftada henüz skor yoksa bir önceki haftaya bak
+        if (found.length === 0) {
+          const curWeekM = html.match(/hafta=(\d+)[^>]*class="active"/i);
+          const curWeek = curWeekM ? Number(curWeekM[1]) : 0;
+          if (curWeek > 1) {
+            const prevRes = await fetch(`${url}&hafta=${curWeek - 1}`, {
+              next: { revalidate: 3600 },
+              headers: { "User-Agent": "Mozilla/5.0 (compatible; AltincagSK/1.0)" },
+            });
+            if (prevRes.ok) {
+              found = parseFixturesHtml(await prevRes.text(), cfg);
+            }
+          }
+        }
+        return found;
+      } catch {
+        return [];
+      }
+    }),
+  );
+
+  return lists.flat();
+}

@@ -92,7 +92,7 @@ export async function MatchCenter() {
                     <p className="font-display text-2xl uppercase sm:text-3xl">{last.away}</p>
                   </div>
                   <p className="mt-6 text-center text-sm text-chalk/60">
-                    {formatDate(last.date)} · {last.venue}
+                    {last.weekLabel ? last.venue : `${formatDate(last.date)} · ${last.venue}`}
                   </p>
                 </div>
               ) : (
