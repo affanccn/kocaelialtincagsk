@@ -4,7 +4,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { GalleryPanel } from "@/sections/GalleryPanel";
 
 export const metadata: Metadata = {
-  title: `Galeri Paneli | ${club.shortName}`,
+  title: `Kulüp Paneli | ${club.shortName}`,
   robots: { index: false, follow: false },
 };
 
@@ -18,7 +18,7 @@ export default function PanelPage() {
             eyebrow="Yönetim · Mobil Uyumlu"
             title={
               <>
-                GALERİ <span className="text-gold-gradient">PANELİ</span>
+                KULÜP <span className="text-gold-gradient">PANELİ</span>
               </>
             }
           />

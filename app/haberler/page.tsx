@@ -1,14 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
-import { club, news } from "@/content/site";
+import { club } from "@/content/site";
+import { getAllNews } from "@/lib/news-store";
 import { buildMetadata } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { Reveal } from "@/components/ui/Reveal";
 import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
-import { PlaceholderBadge } from "@/components/ui/PlaceholderBadge";
 import { ArrowIcon } from "@/components/ui/Icons";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = buildMetadata({
   title: "Haberler & Duyurular",
@@ -16,7 +18,9 @@ export const metadata = buildMetadata({
   path: "/haberler",
 });
 
-export default function NewsPage() {
+export default async function NewsPage() {
+  const items = await getAllNews();
+
   return (
     <div className="pt-[var(--header-h)]">
       <section className="section">
@@ -33,7 +37,7 @@ export default function NewsPage() {
           />
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {news.map((item, i) => (
+            {items.map((item, i) => (
               <Reveal key={item.slug} delay={i * 0.06}>
                 <TiltCard className="card group flex h-full flex-col overflow-hidden">
                   <Link href={`/haberler/${item.slug}`} className="flex h-full flex-col">
@@ -56,7 +60,6 @@ export default function NewsPage() {
                     <div className="flex flex-1 flex-col p-6">
                       <div className="flex items-center justify-between gap-2 text-xs text-chalk/55">
                         <time dateTime={item.date}>{formatDate(item.date)}</time>
-                        <PlaceholderBadge show={item.placeholder} />
                       </div>
                       <h2 className="mt-3 text-3xl text-chalk transition-colors group-hover:text-gold-light">{item.title}</h2>
                       <p className="mt-3 flex-1 text-sm leading-relaxed text-chalk/70">{item.excerpt}</p>

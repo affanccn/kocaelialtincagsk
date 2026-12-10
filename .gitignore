@@ -19,9 +19,11 @@ next-env.d.ts
 # vercel
 .vercel
 
-# local gallery uploads
+# local panel uploads
 /public/galeri/uploads/
+/public/haberler/uploads/
 /content/gallery-uploads.json
+/content/news-uploads.json
 
 # misc
 .DS_Store

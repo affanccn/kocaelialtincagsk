@@ -10,6 +10,8 @@ import { GalleryMasonry } from "@/sections/GalleryMasonry";
 import { InstagramSection } from "@/sections/InstagramSection";
 import { ContactStrip } from "@/sections/ContactStrip";
 
+export const revalidate = 30;
+
 export default function HomePage() {
   return (
     <>

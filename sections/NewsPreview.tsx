@@ -1,16 +1,17 @@
 import Link from "next/link";
 import Image from "next/image";
-import { news } from "@/content/site";
+import { getAllNews } from "@/lib/news-store";
 import { formatDate } from "@/lib/utils";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { Reveal } from "@/components/ui/Reveal";
-import { PlaceholderBadge } from "@/components/ui/PlaceholderBadge";
 import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
 import { ArrowIcon } from "@/components/ui/Icons";
 
-export function NewsPreview({ limit = 3 }: { limit?: number }) {
-  const items = news.slice(0, limit);
+export async function NewsPreview({ limit = 3 }: { limit?: number }) {
+  const all = await getAllNews();
+  const items = all.slice(0, limit);
+
   return (
     <section aria-labelledby="haberler-baslik" className="section">
       <div className="container">
@@ -56,7 +57,6 @@ export function NewsPreview({ limit = 3 }: { limit?: number }) {
                   <div className="flex flex-1 flex-col p-6">
                     <div className="flex items-center justify-between gap-2 text-xs text-chalk/55">
                       <time dateTime={item.date}>{formatDate(item.date)}</time>
-                      <PlaceholderBadge show={item.placeholder} />
                     </div>
                     <h3 className="mt-3 text-3xl text-chalk transition-colors group-hover:text-gold-light">{item.title}</h3>
                     <p className="mt-3 flex-1 text-sm leading-relaxed text-chalk/70">{item.excerpt}</p>

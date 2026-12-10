@@ -2,19 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { news } from "@/content/site";
+import { getNewsBySlug } from "@/lib/news-store";
 import { buildMetadata } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
 import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
-import { PlaceholderBadge } from "@/components/ui/PlaceholderBadge";
 import { PreRegisterButton } from "@/components/ui/PreRegisterButton";
 
-export function generateStaticParams() {
-  return news.map((n) => ({ slug: n.slug }));
-}
+export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const item = news.find((n) => n.slug === params.slug);
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const item = await getNewsBySlug(params.slug);
   if (!item) return buildMetadata({ title: "Haber Bulunamadı", path: "/haberler" });
   return buildMetadata({
     title: item.title,
@@ -23,8 +20,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   });
 }
 
-export default function NewsDetailPage({ params }: { params: { slug: string } }) {
-  const item = news.find((n) => n.slug === params.slug);
+export default async function NewsDetailPage({ params }: { params: { slug: string } }) {
+  const item = await getNewsBySlug(params.slug);
   if (!item) notFound();
 
   return (
@@ -42,7 +39,6 @@ export default function NewsDetailPage({ params }: { params: { slug: string } })
             <time dateTime={item.date} className="text-sm text-chalk/60">
               {formatDate(item.date)}
             </time>
-            <PlaceholderBadge show={item.placeholder} />
           </div>
 
           <h1 className="mt-4 text-5xl sm:text-6xl md:text-7xl">{item.title}</h1>
