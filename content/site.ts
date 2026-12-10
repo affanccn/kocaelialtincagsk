@@ -419,16 +419,32 @@ export type GalleryItem = {
   placeholder?: boolean;
 };
 
+export const kits = [
+  {
+    id: "mac-formasi",
+    badge: "Resmî Lig",
+    title: "Maç Forması",
+    subtitle: "Sarı · Siyah Kombin",
+    description: "TFF ve KASKF resmî lig müsabakalarında sahaya çıktığımız, Altınçağ armalı resmî maç formamız.",
+    image: "/macforma.jpg",
+  },
+  {
+    id: "antrenman-formasi",
+    badge: "Akademi & Altyapı",
+    title: "Antrenman Forması",
+    subtitle: "Siyah · Sarı Set",
+    description: "Pelitli Stadyumu'ndaki tüm akademi, altyapı ve A Takım idmanlarında giydiğimiz antrenman setimiz.",
+    image: "/antrenman-formasi.jpg",
+  },
+] as const;
+
 export const gallery: GalleryItem[] = [
-  { id: "g1", alt: "Antrenman", ratio: 4 / 5, caption: "Akademi antrenmanı" },
-  { id: "g2", alt: "Maç anı", ratio: 16 / 10, caption: "Lig maçı" },
-  { id: "g3", alt: "Takım fotoğrafı", ratio: 1, caption: "Takım fotoğrafı" },
-  { id: "g4", alt: "Gol sevinci", ratio: 3 / 4, caption: "Gol sevinci" },
-  { id: "g5", alt: "Turnuva", ratio: 4 / 3, caption: "Turnuva" },
-  { id: "g6", alt: "Isınma", ratio: 1, caption: "Maç öncesi ısınma" },
-  { id: "g7", alt: "Minikler grubu", ratio: 4 / 5, caption: "Minikler grubu" },
-  { id: "g8", alt: "Tribün", ratio: 16 / 9, caption: "Aileler tribünde" },
-  { id: "g9", alt: "Forma", ratio: 3 / 4, caption: "Yeşil-altın forma" },
+  { id: "g1", src: "/macforma.jpg", alt: "Kocaeli Altınçağ SK Maç Forması", ratio: 1, caption: "Resmî Maç Formamız" },
+  { id: "g2", src: "/antrenman-formasi.jpg", alt: "Kocaeli Altınçağ SK Antrenman Forması", ratio: 1, caption: "Antrenman Formamız" },
+  { id: "g3", alt: "Takım fotoğrafı", ratio: 4 / 5, caption: "Akademi antrenmanı" },
+  { id: "g4", alt: "Maç anı", ratio: 16 / 10, caption: "Lig maçı" },
+  { id: "g5", alt: "Gol sevinci", ratio: 3 / 4, caption: "Gol sevinci" },
+  { id: "g6", alt: "Turnuva", ratio: 4 / 3, caption: "Turnuva" },
 ];
 
 /* -------------------------------------------------------------------------- */

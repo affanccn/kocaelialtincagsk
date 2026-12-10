@@ -3,6 +3,7 @@ import { marqueeItems } from "@/content/site";
 import { Hero } from "@/components/hero/Hero";
 import { Marquee } from "@/components/ui/Marquee";
 import { ClubIntro } from "@/sections/ClubIntro";
+import { KitShowcase } from "@/sections/KitShowcase";
 import { PreRegisterBand } from "@/sections/PreRegisterBand";
 import { MatchCenter } from "@/sections/MatchCenter";
 import { StandingsSection } from "@/sections/StandingsSection";
@@ -22,6 +23,7 @@ export default function HomePage() {
       <Hero />
       <Marquee items={marqueeItems} duration={28} variant="gold" />
       <ClubIntro />
+      <KitShowcase />
       <PreRegisterBand />
       <MatchCenter />
       <StandingsSection />

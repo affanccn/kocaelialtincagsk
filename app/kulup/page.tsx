@@ -4,6 +4,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { Logo } from "@/components/ui/Logo";
+import { KitShowcase } from "@/sections/KitShowcase";
 import { TrainingSchedule } from "@/sections/TrainingSchedule";
 import { PreRegisterBand } from "@/sections/PreRegisterBand";
 
@@ -100,6 +101,7 @@ export default function ClubPage() {
       </section>
 
       <TrainingSchedule />
+      <KitShowcase index="05" />
       <PreRegisterBand />
     </div>
   );
