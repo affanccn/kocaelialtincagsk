@@ -1,5 +1,5 @@
 import { club } from "@/content/site";
-import { getMatches } from "@/lib/matches";
+import { getLiveMatches } from "@/lib/matches-store";
 import { buildMetadata } from "@/lib/seo";
 import { formatDate, formatTime, formatWeekday } from "@/lib/utils";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -8,14 +8,16 @@ import { Reveal } from "@/components/ui/Reveal";
 import { PlaceholderBadge } from "@/components/ui/PlaceholderBadge";
 import { PinIcon } from "@/components/ui/Icons";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = buildMetadata({
   title: "Maçlar & Fikstür",
   description: `${club.name} maç takvimi, sıradaki maç geri sayımı ve oynanan maç sonuçları.`,
   path: "/maclar",
 });
 
-export default function MatchesPage() {
-  const { next, upcoming, played } = getMatches();
+export default async function MatchesPage() {
+  const { next, upcoming, played } = await getLiveMatches();
 
   return (
     <div className="pt-[var(--header-h)]">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getMatches } from "@/lib/matches";
+import { getLiveMatches } from "@/lib/matches-store";
 import { formatDate, formatTime, formatWeekday } from "@/lib/utils";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Countdown } from "@/components/ui/Countdown";
@@ -7,8 +7,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { PlaceholderBadge } from "@/components/ui/PlaceholderBadge";
 import { ArrowIcon, PinIcon } from "@/components/ui/Icons";
 
-export function MatchCenter() {
-  const { next, last } = getMatches();
+export async function MatchCenter() {
+  const { next, last } = await getLiveMatches();
 
   return (
     <section aria-labelledby="mac-merkezi" className="section">

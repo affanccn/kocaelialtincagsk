@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import type { NewsItem } from "@/content/site";
+import type { Match, NewsItem } from "@/content/site";
 import type { StorageMode, UploadedGalleryItem } from "@/lib/gallery-store";
 import type { UploadedNewsItem } from "@/lib/news-store";
 import { CloseIcon } from "@/components/ui/Icons";
-import { cn, formatDate } from "@/lib/utils";
+import { cn, formatDate, formatTime } from "@/lib/utils";
 
 const NEWS_CATEGORIES: NewsItem["category"][] = ["Duyuru", "Akademi", "Maç", "Kulüp"];
 
@@ -47,6 +47,7 @@ async function compressImage(file: File): Promise<{ blob: Blob; ratio: number }>
 export function GalleryPanel() {
   const fileRef = useRef<HTMLInputElement>(null);
   const newsFileRef = useRef<HTMLInputElement>(null);
+  const excelRef = useRef<HTMLInputElement>(null);
 
   const [loading, setLoading] = useState(true);
   const [authed, setAuthed] = useState(false);
@@ -54,7 +55,7 @@ export function GalleryPanel() {
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<"galeri" | "haberler">("galeri");
+  const [activeTab, setActiveTab] = useState<"galeri" | "haberler" | "fikstur">("galeri");
 
   // Galeri state
   const [items, setItems] = useState<UploadedGalleryItem[]>([]);
@@ -73,10 +74,17 @@ export function GalleryPanel() {
   const [newsSaving, setNewsSaving] = useState(false);
   const [newsStatus, setNewsStatus] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
+  // Fikstür (KASKF) state
+  const [matchItems, setMatchItems] = useState<Match[]>([]);
+  const [syncingKaskf, setSyncingKaskf] = useState(false);
+  const [matchStatus, setMatchStatus] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [scoreDrafts, setScoreDrafts] = useState<Record<string, { home: string; away: string }>>({});
+
   const loadData = useCallback(async () => {
-    const [gRes, nRes] = await Promise.all([
+    const [gRes, nRes, mRes] = await Promise.all([
       fetch("/api/gallery", { cache: "no-store" }),
       fetch("/api/news", { cache: "no-store" }),
+      fetch("/api/matches", { cache: "no-store" }),
     ]);
     if (gRes.ok) {
       const data = (await gRes.json()) as { items: UploadedGalleryItem[] };
@@ -85,6 +93,19 @@ export function GalleryPanel() {
     if (nRes.ok) {
       const data = (await nRes.json()) as { items: UploadedNewsItem[] };
       setNewsItems(data.items ?? []);
+    }
+    if (mRes.ok) {
+      const data = (await mRes.json()) as { items: Match[] };
+      const list = data.items ?? [];
+      setMatchItems(list);
+      const drafts: Record<string, { home: string; away: string }> = {};
+      for (const m of list) {
+        drafts[m.id] = {
+          home: m.score ? String(m.score.home) : "",
+          away: m.score ? String(m.score.away) : "",
+        };
+      }
+      setScoreDrafts(drafts);
     }
   }, []);
 
@@ -129,6 +150,7 @@ export function GalleryPanel() {
     setAuthed(false);
   };
 
+  /* ---- Galeri handlers ---- */
   const handleGalleryFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setUploading(true);
@@ -176,6 +198,7 @@ export function GalleryPanel() {
     }
   };
 
+  /* ---- Haberler handlers ---- */
   const handleNewsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setNewsSaving(true);
@@ -222,6 +245,76 @@ export function GalleryPanel() {
     }
   };
 
+  /* ---- Fikstür (KASKF) handlers ---- */
+  const handleSyncKaskf = async () => {
+    setSyncingKaskf(true);
+    setMatchStatus(null);
+    try {
+      const res = await fetch("/api/matches/sync-kaskf", { method: "POST" });
+      const data = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+      if (!res.ok) {
+        setMatchStatus({ type: "err", text: data.error ?? "KASKF'den çekilemedi." });
+      } else {
+        await loadData();
+        setMatchStatus({ type: "ok", text: data.message ?? "Fikstür güncellendi!" });
+      }
+    } catch {
+      setMatchStatus({ type: "err", text: "Bağlantı hatası oluştu." });
+    } finally {
+      setSyncingKaskf(false);
+    }
+  };
+
+  const handleExcelUpload = async (files: FileList | null) => {
+    const file = files?.[0];
+    if (!file) return;
+    setSyncingKaskf(true);
+    setMatchStatus(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/matches/sync-kaskf", { method: "POST", body: fd });
+      const data = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+      if (!res.ok) {
+        setMatchStatus({ type: "err", text: data.error ?? "Excel okunamadı." });
+      } else {
+        await loadData();
+        setMatchStatus({ type: "ok", text: data.message ?? "Excel içe aktarıldı!" });
+      }
+    } catch {
+      setMatchStatus({ type: "err", text: "Dosya yüklenemedi." });
+    } finally {
+      if (excelRef.current) excelRef.current.value = "";
+      setSyncingKaskf(false);
+    }
+  };
+
+  const handleSaveScore = async (id: string) => {
+    const d = scoreDrafts[id];
+    const hasBoth = d && d.home.trim() !== "" && d.away.trim() !== "";
+    const res = await fetch("/api/matches", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id,
+        home: hasBoth ? Number(d.home) : null,
+        away: hasBoth ? Number(d.away) : null,
+      }),
+    });
+    if (res.ok) {
+      await loadData();
+      setMatchStatus({ type: "ok", text: "Skor kaydedildi." });
+    }
+  };
+
+  const handleDeleteMatch = async (id: string) => {
+    const res = await fetch(`/api/matches?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (res.ok) {
+      setMatchItems((prev) => prev.filter((m) => m.id !== id));
+      setMatchStatus({ type: "ok", text: "Maç silindi." });
+    }
+  };
+
   if (loading) {
     return <div className="card p-8 text-center text-chalk/70">Yükleniyor…</div>;
   }
@@ -232,7 +325,7 @@ export function GalleryPanel() {
         <p className="eyebrow">Yönetim Girişi</p>
         <h2 className="mt-2 text-4xl">KULÜP PANELİ</h2>
         <p className="mt-2 text-sm text-chalk/65">
-          Telefondan veya bilgisayardan galeriye fotoğraf ve yeni haber eklemek için panel şifresini girin.
+          Telefondan veya bilgisayardan galeri, haber ve KASKF fikstürünü yönetmek için panel şifresini girin.
         </p>
 
         <div className="mt-6">
@@ -278,33 +371,46 @@ export function GalleryPanel() {
           <Link href="/haberler" className="rounded-full border border-chalk/20 px-3 py-1 text-xs text-chalk/80 hover:border-gold hover:text-gold-light">
             Haberler →
           </Link>
+          <Link href="/maclar" className="rounded-full border border-chalk/20 px-3 py-1 text-xs text-chalk/80 hover:border-gold hover:text-gold-light">
+            Maçlar →
+          </Link>
         </div>
         <button type="button" onClick={handleLogout} className="text-xs uppercase tracking-widest text-chalk/60 hover:text-gold-light">
           Çıkış Yap
         </button>
       </div>
 
-      {/* Sekmeler: Galeri / Haberler */}
-      <div className="grid grid-cols-2 gap-2 rounded-2xl border border-chalk/10 bg-pitch-950/80 p-1.5">
+      {/* Sekmeler: Galeri / Haberler / Fikstür */}
+      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-chalk/10 bg-pitch-950/80 p-1.5">
         <button
           type="button"
           onClick={() => setActiveTab("galeri")}
           className={cn(
-            "rounded-xl py-3 font-condensed text-base font-bold uppercase tracking-[0.16em] transition-colors",
+            "rounded-xl py-3 font-condensed text-sm font-bold uppercase tracking-[0.14em] transition-colors sm:text-base",
             activeTab === "galeri" ? "bg-gold text-night" : "text-chalk/75 hover:text-chalk",
           )}
         >
-          Fotoğraf Galerisi ({items.length})
+          Galeri ({items.length})
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("haberler")}
           className={cn(
-            "rounded-xl py-3 font-condensed text-base font-bold uppercase tracking-[0.16em] transition-colors",
+            "rounded-xl py-3 font-condensed text-sm font-bold uppercase tracking-[0.14em] transition-colors sm:text-base",
             activeTab === "haberler" ? "bg-gold text-night" : "text-chalk/75 hover:text-chalk",
           )}
         >
           Haberler ({newsItems.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("fikstur")}
+          className={cn(
+            "rounded-xl py-3 font-condensed text-sm font-bold uppercase tracking-[0.14em] transition-colors sm:text-base",
+            activeTab === "fikstur" ? "bg-gold text-night" : "text-chalk/75 hover:text-chalk",
+          )}
+        >
+          Fikstür ({matchItems.length})
         </button>
       </div>
 
@@ -318,9 +424,8 @@ export function GalleryPanel() {
         </div>
       )}
 
-      {activeTab === "galeri" ? (
+      {activeTab === "galeri" && (
         <>
-          {/* Galeri Yükleme Kartı */}
           <div className="card p-6 sm:p-8">
             <p className="eyebrow">Yeni Fotoğraf Ekle</p>
             <h2 className="mt-1 text-3xl sm:text-4xl">TELEFONDAN YÜKLE</h2>
@@ -376,7 +481,6 @@ export function GalleryPanel() {
             )}
           </div>
 
-          {/* Yüklenen Fotoğraflar */}
           <div>
             <h3 className="mb-4 text-3xl">YÜKLENEN FOTOĞRAFLAR ({items.length})</h3>
             {items.length === 0 ? (
@@ -407,9 +511,10 @@ export function GalleryPanel() {
             )}
           </div>
         </>
-      ) : (
+      )}
+
+      {activeTab === "haberler" && (
         <>
-          {/* Haber Ekleme Formu */}
           <form onSubmit={handleNewsSubmit} className="card space-y-5 p-6 sm:p-8">
             <div>
               <p className="eyebrow">Yeni Haber / Duyuru</p>
@@ -467,7 +572,7 @@ export function GalleryPanel() {
 
             <div>
               <label htmlFor="news-excerpt" className="text-xs uppercase tracking-wider text-chalk/65">
-                Kısa Özet (İsteğe Bağlı — boş bırakılırsa ilk paragraftan alınır)
+                Kısa Özet (İsteğe Bağlı)
               </label>
               <input
                 id="news-excerpt"
@@ -527,7 +632,6 @@ export function GalleryPanel() {
             </button>
           </form>
 
-          {/* Panelden Eklenen Haberler */}
           <div>
             <h3 className="mb-4 text-3xl">PANELDEN EKLENEN HABERLER ({newsItems.length})</h3>
             {newsItems.length === 0 ? (
@@ -559,6 +663,150 @@ export function GalleryPanel() {
                     </button>
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+        </>
+      )}
+
+      {activeTab === "fikstur" && (
+        <>
+          <div className="card space-y-5 p-6 sm:p-8">
+            <div>
+              <p className="eyebrow">KASKF Haftalık Program</p>
+              <h2 className="mt-1 text-3xl sm:text-4xl">OTOMATİK FİKSTÜR ÇEK</h2>
+              <p className="mt-2 text-sm text-chalk/70">
+                <a
+                  href="https://www.kaskf.org/HaftalikProgram"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gold-light underline"
+                >
+                  kaskf.org/HaftalikProgram
+                </a>{" "}
+                sitesindeki en güncel haftalık Excel dosyasını otomatik indirir, içinden yalnızca{" "}
+                <strong>Kocaeli Altınçağ</strong> maçlarını ayıklayıp siteye ekler.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={handleSyncKaskf}
+                disabled={syncingKaskf}
+                className="btn-gold px-6 py-3.5 text-base disabled:opacity-60"
+              >
+                {syncingKaskf ? "KASKF'den Çekiliyor..." : "KASKF'den Bu Haftayı Çek"}
+              </button>
+
+              <input
+                ref={excelRef}
+                type="file"
+                accept=".xls,.xlsx"
+                onChange={(e) => handleExcelUpload(e.target.files)}
+                className="sr-only"
+                id="kaskf-excel-input"
+              />
+              <label
+                htmlFor="kaskf-excel-input"
+                className="btn-ghost cursor-pointer px-5 py-3.5 text-sm"
+              >
+                Excel Dosyası (.xls / .xlsx) Yükle
+              </label>
+            </div>
+
+            {matchStatus && (
+              <p
+                role="status"
+                className={`rounded-xl px-4 py-2.5 text-sm ${
+                  matchStatus.type === "ok"
+                    ? "border border-gold/40 bg-gold/15 text-gold-light"
+                    : "border border-red-400/40 bg-red-500/10 text-red-300"
+                }`}
+              >
+                {matchStatus.text}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <h3 className="mb-4 text-3xl">KAYITLI MAÇLAR ({matchItems.length})</h3>
+            {matchItems.length === 0 ? (
+              <div className="card p-8 text-center text-sm text-chalk/60">
+                Henüz KASKF&apos;den maç çekilmedi. Yukarıdaki &quot;KASKF&apos;den Bu Haftayı Çek&quot; butonuna bas!
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {matchItems.map((m) => {
+                  const draft = scoreDrafts[m.id] ?? { home: "", away: "" };
+                  return (
+                    <div key={m.id} className="card p-4 sm:p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-chalk/60">
+                        <span className="font-condensed font-bold uppercase tracking-wider text-gold-light">
+                          {m.competition}
+                        </span>
+                        <span>
+                          {formatDate(m.date)} · {formatTime(m.date)} · {m.venue}
+                        </span>
+                      </div>
+
+                      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="font-display text-2xl text-chalk">
+                          {m.home} <span className="text-gold/70">vs</span> {m.away}
+                        </p>
+
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={2}
+                            aria-label="Ev sahibi skoru"
+                            placeholder="-"
+                            value={draft.home}
+                            onChange={(e) =>
+                              setScoreDrafts((prev) => ({
+                                ...prev,
+                                [m.id]: { ...draft, home: e.target.value.replace(/\D/g, "") },
+                              }))
+                            }
+                            className="h-9 w-11 rounded-lg border border-chalk/20 bg-night/80 text-center font-display text-lg text-gold-light focus:border-gold focus:outline-none"
+                          />
+                          <span className="text-chalk/50">–</span>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={2}
+                            aria-label="Misafir skoru"
+                            placeholder="-"
+                            value={draft.away}
+                            onChange={(e) =>
+                              setScoreDrafts((prev) => ({
+                                ...prev,
+                                [m.id]: { ...draft, away: e.target.value.replace(/\D/g, "") },
+                              }))
+                            }
+                            className="h-9 w-11 rounded-lg border border-chalk/20 bg-night/80 text-center font-display text-lg text-gold-light focus:border-gold focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleSaveScore(m.id)}
+                            className="rounded-lg bg-gold px-3 py-1.5 font-condensed text-xs font-bold uppercase tracking-wider text-night hover:bg-gold-light"
+                          >
+                            Skor Kaydet
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteMatch(m.id)}
+                            aria-label="Maçı sil"
+                            className="grid h-9 w-9 place-items-center rounded-lg border border-red-400/30 bg-red-500/10 text-red-300 hover:bg-red-500/25"
+                          >
+                            <CloseIcon className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
