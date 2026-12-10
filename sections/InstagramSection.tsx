@@ -2,11 +2,10 @@ import { club } from "@/content/site";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { InstagramIcon } from "@/components/ui/Icons";
-import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
 
 export function InstagramSection() {
   const ig = club.social.instagram;
-  const highlights = ["Antrenman", "Maç Günü", "Akademi", "Gol Anları"];
+  const embedUrl = `https://www.instagram.com/${ig.handle}/embed/`;
 
   return (
     <section aria-labelledby="instagram-baslik" className="section border-t border-chalk/10">
@@ -45,23 +44,17 @@ export function InstagramSection() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 lg:col-span-7">
-            {highlights.map((label, i) => (
-              <Reveal key={label} delay={i * 0.07}>
-                <a
-                  href={ig.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group relative block aspect-square overflow-hidden rounded-2xl border border-chalk/10"
-                >
-                  <PlaceholderImage label={`@${ig.handle} · ${label}`} variant={i + 1} className="h-full w-full transition-transform duration-500 group-hover:scale-105" />
-                  <div className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-night/75 text-gold-light backdrop-blur-sm">
-                    <InstagramIcon className="h-4 w-4" />
-                  </div>
-                </a>
-              </Reveal>
-            ))}
-          </div>
+          <Reveal delay={0.1} className="lg:col-span-7">
+            <div className="overflow-hidden rounded-3xl border border-gold/25 bg-white shadow-[0_25px_70px_-20px_rgba(0,0,0,0.85)]">
+              <iframe
+                title={`@${ig.handle} Instagram gönderileri`}
+                src={embedUrl}
+                loading="lazy"
+                allowTransparency
+                className="h-[480px] w-full border-0 sm:h-[540px]"
+              />
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>
