@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { GalleryItem } from "@/content/site";
@@ -19,6 +19,7 @@ export function Lightbox({
   onChange: (nextIndex: number) => void;
 }) {
   const reduce = useReducedMotion();
+  const touchStartX = useRef<number | null>(null);
   const item = index !== null ? items[index] : null;
 
   useEffect(() => {
@@ -85,6 +86,17 @@ export function Lightbox({
           <motion.figure
             key={item.id}
             onClick={(e) => e.stopPropagation()}
+            onTouchStart={(e) => {
+              touchStartX.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartX.current === null) return;
+              const dx = (e.changedTouches[0]?.clientX ?? touchStartX.current) - touchStartX.current;
+              touchStartX.current = null;
+              if (Math.abs(dx) > 45) {
+                onChange(dx < 0 ? (index + 1) % items.length : (index - 1 + items.length) % items.length);
+              }
+            }}
             initial={reduce ? false : { opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}

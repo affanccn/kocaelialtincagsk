@@ -51,12 +51,12 @@ export default async function MatchesPage() {
                 <PlaceholderBadge show={next.placeholder} />
               </div>
 
-              <div className="relative mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-center">
-                <p className="font-display text-4xl uppercase sm:text-6xl">{next.home}</p>
-                <span className="rounded-full border border-gold/40 px-4 py-1.5 font-condensed text-base font-bold uppercase text-gold-light">
+              <div className="relative mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 text-center sm:gap-4">
+                <p className="break-words font-display text-2xl uppercase leading-tight sm:text-4xl md:text-6xl">{next.home}</p>
+                <span className="rounded-full border border-gold/40 px-3 py-1 font-condensed text-xs font-bold uppercase text-gold-light sm:px-4 sm:py-1.5 sm:text-base">
                   VS
                 </span>
-                <p className="font-display text-4xl uppercase sm:text-6xl">{next.away}</p>
+                <p className="break-words font-display text-2xl uppercase leading-tight sm:text-4xl md:text-6xl">{next.away}</p>
               </div>
 
               <div className="relative mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-chalk/75">
@@ -93,10 +93,10 @@ export default async function MatchesPage() {
                         <PlaceholderBadge show={m.placeholder} />
                       </div>
                     </div>
-                    <div className="mt-3 flex items-center justify-between gap-3">
-                      <span className="font-display text-2xl">{m.home}</span>
+                    <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+                      <span className="break-words font-display text-lg leading-tight sm:text-2xl">{m.home}</span>
                       <span className="font-condensed text-xs uppercase tracking-widest text-gold/70">vs</span>
-                      <span className="font-display text-2xl text-right">{m.away}</span>
+                      <span className="break-words text-right font-display text-lg leading-tight sm:text-2xl">{m.away}</span>
                     </div>
                     <p className="mt-2 text-xs text-chalk/55">{m.venue}</p>
                   </Reveal>
@@ -118,12 +118,12 @@ export default async function MatchesPage() {
                         <PlaceholderBadge show={m.placeholder} />
                       </div>
                     </div>
-                    <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                      <span className="font-display text-2xl">{m.home}</span>
-                      <span className="rounded-lg border border-gold/30 bg-night/80 px-3 py-1 font-display text-2xl tabular-nums text-gold-light">
+                    <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+                      <span className="break-words font-display text-lg leading-tight sm:text-2xl">{m.home}</span>
+                      <span className="rounded-lg border border-gold/30 bg-night/80 px-2.5 py-1 font-display text-xl tabular-nums text-gold-light sm:px-3 sm:text-2xl">
                         {m.score ? `${m.score.home} – ${m.score.away}` : "—"}
                       </span>
-                      <span className="font-display text-2xl text-right">{m.away}</span>
+                      <span className="break-words text-right font-display text-lg leading-tight sm:text-2xl">{m.away}</span>
                     </div>
                     <p className="mt-2 text-xs text-chalk/55">{m.venue}</p>
                   </Reveal>

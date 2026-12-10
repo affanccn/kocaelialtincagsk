@@ -53,7 +53,7 @@ export function Hero() {
     <section
       ref={containerRef}
       aria-label="Giriş sahası"
-      className="grass-stripes relative flex min-h-[100svh] select-none flex-col justify-center overflow-hidden pt-[var(--header-h)]"
+      className="grass-stripes relative flex min-h-[100svh] select-none flex-col justify-center overflow-hidden pt-[var(--header-h)] touch-pan-y"
     >
       {/* Stadyum ışıkları */}
       <div className="floodlights" aria-hidden />
@@ -84,29 +84,29 @@ export function Hero() {
       <div className="vignette" aria-hidden />
 
       {/* Gol sayacı (sağ üst) */}
-      <div className="pointer-events-none absolute right-4 top-[calc(var(--header-h)+1rem)] z-20 md:right-8">
+      <div className="pointer-events-none absolute right-3 top-[calc(var(--header-h)+0.75rem)] z-20 sm:right-4 md:right-8">
         <div
           aria-live="polite"
-          className="flex items-center gap-3 rounded-full border border-gold/30 bg-night/75 px-4 py-2 backdrop-blur-md"
+          className="flex items-center gap-2 rounded-full border border-gold/30 bg-night/75 px-3 py-1.5 backdrop-blur-md sm:gap-3 sm:px-4 sm:py-2"
         >
-          <BallIcon className="h-5 w-5" />
-          <span className="font-condensed text-xs font-semibold uppercase tracking-[0.22em] text-chalk/70">Gol</span>
-          <span className="font-display text-2xl leading-none tabular-nums text-gold-light">{goals}</span>
+          <BallIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+          <span className="font-condensed text-[11px] font-semibold uppercase tracking-[0.2em] text-chalk/70 sm:text-xs">Gol</span>
+          <span className="font-display text-xl leading-none tabular-nums text-gold-light sm:text-2xl">{goals}</span>
         </div>
       </div>
 
       {/* Ana içerik */}
-      <div className="container relative z-10 flex flex-col items-center py-12 text-center md:py-16">
+      <div className="container relative z-10 flex flex-col items-center pb-28 pt-14 text-center sm:py-16">
         <motion.p
           initial={reduce ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="eyebrow mb-4 rounded-full border border-gold/30 bg-night/55 px-4 py-1.5 backdrop-blur-sm"
+          className="eyebrow mb-4 rounded-full border border-gold/30 bg-night/55 px-3.5 py-1 text-[11px] tracking-[0.18em] backdrop-blur-sm sm:px-4 sm:py-1.5 sm:text-sm sm:tracking-[0.28em]"
         >
           {hero.eyebrow}
         </motion.p>
 
-        <h1 className="flex flex-col items-center text-[clamp(4.2rem,14.5vw,12.5rem)] leading-[0.86]">
+        <h1 className="flex flex-col items-center text-[clamp(3.4rem,15.5vw,12.5rem)] leading-[0.86]">
           <SplitWord text={hero.titleTop} letterClassName="text-gold-gradient drop-shadow-[0_12px_35px_rgba(0,0,0,0.6)]" />
           <SplitWord text={hero.titleBottom} className="text-chalk drop-shadow-[0_12px_35px_rgba(0,0,0,0.6)]" />
         </h1>
@@ -124,19 +124,19 @@ export function Hero() {
           initial={reduce ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.28 }}
-          className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
+          className="mt-7 flex w-full max-w-md flex-wrap items-center justify-center gap-2.5 sm:mt-8 sm:max-w-none sm:gap-4"
         >
           <PreRegisterButton source="hero" size="lg" magnetic>
             Ön Kayıt Yap
           </PreRegisterButton>
-          <Link href="/on-kayit" className="btn-ghost px-6 py-4 text-base">
+          <Link href="/on-kayit" className="btn-ghost px-5 py-3.5 text-sm sm:px-6 sm:py-4 sm:text-base">
             Kayıt Süreci &amp; QR
           </Link>
           {!reduce && (
             <button
               type="button"
               onClick={shoot}
-              className="btn-ghost px-5 py-4 text-base border-gold/35 text-gold-light hover:bg-gold/10"
+              className="btn-ghost border-gold/35 px-4 py-3.5 text-sm text-gold-light hover:bg-gold/10 sm:px-5 sm:py-4 sm:text-base"
               aria-label="Topa şut çek"
             >
               <BallIcon className="h-5 w-5" />

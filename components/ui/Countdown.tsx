@@ -37,13 +37,13 @@ export function Countdown({ date, compact = false }: { date: string; compact?: b
   }
 
   return (
-    <div className="flex gap-2 sm:gap-3" role="timer" aria-live="off" aria-label="Maça kalan süre">
+    <div className="flex flex-wrap justify-center gap-2 sm:gap-3" role="timer" aria-live="off" aria-label="Maça kalan süre">
       {units.map((u) => (
         <div
           key={u.k}
-          className={`flex flex-col items-center rounded-xl border border-gold/20 bg-night/70 ${compact ? "min-w-[56px] px-2 py-2" : "min-w-[68px] px-3 py-3 sm:min-w-[84px]"}`}
+          className={`flex flex-col items-center rounded-xl border border-gold/20 bg-night/70 ${compact ? "min-w-[54px] px-2 py-2" : "min-w-[60px] px-2.5 py-2.5 sm:min-w-[84px] sm:px-3 sm:py-3"}`}
         >
-          <span className={`font-display tabular-nums text-gold-light ${compact ? "text-2xl" : "text-4xl sm:text-5xl"}`}>
+          <span className={`font-display tabular-nums text-gold-light ${compact ? "text-2xl" : "text-3xl sm:text-5xl"}`}>
             {u.v === undefined ? "--" : pad(u.v)}
           </span>
           <span className="mt-1 font-condensed text-[10px] uppercase tracking-[0.2em] text-chalk/60 sm:text-xs">{u.k}</span>

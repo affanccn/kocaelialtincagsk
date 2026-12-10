@@ -44,12 +44,12 @@ export async function MatchCenter() {
 
             {next ? (
               <>
-                <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-center">
-                  <p className="font-display text-3xl uppercase sm:text-4xl">{next.home}</p>
-                  <span className="rounded-full border border-gold/40 px-3 py-1 font-condensed text-sm font-bold uppercase text-gold-light">
+                <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 text-center sm:gap-4">
+                  <p className="break-words font-display text-xl uppercase leading-tight sm:text-3xl md:text-4xl">{next.home}</p>
+                  <span className="rounded-full border border-gold/40 px-2.5 py-1 font-condensed text-xs font-bold uppercase text-gold-light sm:px-3 sm:text-sm">
                     VS
                   </span>
-                  <p className="font-display text-3xl uppercase sm:text-4xl">{next.away}</p>
+                  <p className="break-words font-display text-xl uppercase leading-tight sm:text-3xl md:text-4xl">{next.away}</p>
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-chalk/70">
@@ -84,12 +84,12 @@ export async function MatchCenter() {
 
               {last && last.score ? (
                 <div className="mt-8">
-                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center">
-                    <p className="font-display text-2xl uppercase sm:text-3xl">{last.home}</p>
-                    <div className="rounded-2xl border border-gold/30 bg-night/80 px-4 py-2 font-display text-4xl tabular-nums text-gold-light sm:text-5xl">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 text-center sm:gap-3">
+                    <p className="break-words font-display text-xl uppercase leading-tight sm:text-2xl md:text-3xl">{last.home}</p>
+                    <div className="rounded-2xl border border-gold/30 bg-night/80 px-3 py-1.5 font-display text-3xl tabular-nums text-gold-light sm:px-4 sm:py-2 sm:text-5xl">
                       {last.score.home} – {last.score.away}
                     </div>
-                    <p className="font-display text-2xl uppercase sm:text-3xl">{last.away}</p>
+                    <p className="break-words font-display text-xl uppercase leading-tight sm:text-2xl md:text-3xl">{last.away}</p>
                   </div>
                   <p className="mt-6 text-center text-sm text-chalk/60">
                     {last.weekLabel ? last.venue : `${formatDate(last.date)} · ${last.venue}`}

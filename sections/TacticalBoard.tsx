@@ -220,7 +220,7 @@ export function TacticalBoard({ showAllLink = true }: { showAllLink?: boolean })
                   >
                     <span
                       className={cn(
-                        "mx-auto flex h-11 w-11 items-center justify-center rounded-full border-2 font-display text-xl transition-transform duration-200 sm:h-12 sm:w-12",
+                        "mx-auto flex h-9 w-9 items-center justify-center rounded-full border-2 font-display text-base transition-transform duration-200 sm:h-12 sm:w-12 sm:text-xl",
                         isSelected
                           ? "scale-115 border-gold-light bg-gold text-night shadow-[0_0_25px_rgb(var(--c-gold-light)/0.85)]"
                           : isGk
@@ -230,7 +230,7 @@ export function TacticalBoard({ showAllLink = true }: { showAllLink?: boolean })
                     >
                       {p.number || i + 1}
                     </span>
-                    <span className="mt-1 block max-w-[92px] truncate rounded bg-night/90 px-2 py-0.5 font-condensed text-[11px] font-bold uppercase tracking-wider text-chalk shadow">
+                    <span className="mt-1 block max-w-[66px] truncate rounded bg-night/90 px-1.5 py-0.5 font-condensed text-[10px] font-bold uppercase tracking-wider text-chalk shadow sm:max-w-[94px] sm:px-2 sm:text-[11px]">
                       {p.name.trim() || p.role}
                     </span>
                   </motion.button>
@@ -274,7 +274,7 @@ export function TacticalBoard({ showAllLink = true }: { showAllLink?: boolean })
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Örn. U14 İLK 11"
-                className="mt-2 w-full rounded-xl border border-chalk/15 bg-night/80 px-4 py-2.5 text-sm text-chalk placeholder:text-chalk/35 focus:border-gold focus:outline-none"
+                className="mt-2 w-full rounded-xl border border-chalk/15 bg-night/80 px-4 py-2.5 text-base text-chalk placeholder:text-chalk/35 focus:border-gold focus:outline-none sm:text-sm"
               />
             </div>
 
@@ -322,7 +322,7 @@ export function TacticalBoard({ showAllLink = true }: { showAllLink?: boolean })
                           value={activePlayer.name}
                           onChange={(e) => updateStarter(selectedIdx, { name: e.target.value })}
                           placeholder="Oyuncu adı"
-                          className="mt-1 w-full rounded-lg border border-chalk/15 bg-pitch-950 px-3 py-2 text-sm text-chalk focus:border-gold focus:outline-none"
+                          className="mt-1 w-full rounded-lg border border-chalk/15 bg-pitch-950 px-3 py-2 text-base text-chalk focus:border-gold focus:outline-none sm:text-sm"
                         />
                       </div>
                       <div>

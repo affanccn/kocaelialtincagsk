@@ -18,17 +18,24 @@
   --c-gold-dark: 158 110 38; /* #9E6E26 */
   --c-chalk: 240 244 236; /* #F0F4EC saha çizgisi */
 
-  --header-h: 84px;
+  --header-h: 68px;
   color-scheme: dark;
+}
+@media (min-width: 768px) {
+  :root {
+    --header-h: 84px;
+  }
 }
 
 @layer base {
   html {
     @apply bg-night text-chalk antialiased;
     -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
   }
   body {
-    @apply min-h-screen overflow-x-hidden font-sans;
+    @apply min-h-screen font-sans;
+    overflow-x: clip;
   }
   ::selection {
     @apply bg-gold text-night;
@@ -74,7 +81,7 @@
     @apply btn border border-chalk/25 text-chalk hover:border-gold hover:text-gold-light;
   }
   .section {
-    @apply relative py-20 md:py-32;
+    @apply relative py-14 sm:py-20 md:py-28;
   }
 }
 

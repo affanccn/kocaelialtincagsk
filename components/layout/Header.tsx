@@ -48,12 +48,12 @@ export function Header() {
           scrolled || open ? "border-b border-chalk/10 bg-night/80 backdrop-blur-xl" : "border-b border-transparent",
         )}
       >
-        <div className="container flex h-[var(--header-h)] items-center justify-between gap-4">
-          <Link href="/" className="group flex items-center gap-3.5" aria-label={`${club.name}: Ana sayfa`}>
-            <Logo size={60} priority className="h-12 w-12 transition-transform duration-500 group-hover:rotate-[360deg] sm:h-[60px] sm:w-[60px]" />
-            <span className="hidden flex-col leading-none sm:flex">
-              <span className="font-display text-2xl uppercase tracking-wide text-chalk md:text-[28px]">Altınçağ</span>
-              <span className="mt-0.5 font-condensed text-xs font-semibold uppercase tracking-[0.3em] text-gold md:text-[13px]">Spor Kulübü</span>
+        <div className="container flex h-[var(--header-h)] items-center justify-between gap-2 sm:gap-4">
+          <Link href="/" className="group flex min-w-0 items-center gap-2.5 sm:gap-3.5" aria-label={`${club.name}: Ana sayfa`}>
+            <Logo size={60} priority className="h-11 w-11 shrink-0 transition-transform duration-500 group-hover:rotate-[360deg] sm:h-14 sm:w-14 md:h-[60px] md:w-[60px]" />
+            <span className="flex min-w-0 flex-col leading-none">
+              <span className="truncate font-display text-xl uppercase tracking-wide text-chalk sm:text-2xl md:text-[28px]">Altınçağ</span>
+              <span className="mt-0.5 truncate font-condensed text-[10px] font-semibold uppercase tracking-[0.22em] text-gold sm:text-xs sm:tracking-[0.3em] md:text-[13px]">Spor Kulübü</span>
             </span>
           </Link>
 
@@ -83,8 +83,8 @@ export function Header() {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-2">
-            <PreRegisterButton source="header" size="sm" magnetic className="sm:px-5 sm:py-2.5 sm:text-[15px]">
+          <div className="flex shrink-0 items-center gap-2">
+            <PreRegisterButton source="header" size="sm" magnetic className="px-3.5 py-2 text-xs sm:px-5 sm:py-2.5 sm:text-[15px]">
               Ön Kayıt
             </PreRegisterButton>
             <button

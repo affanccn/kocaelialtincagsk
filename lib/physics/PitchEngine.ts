@@ -125,8 +125,8 @@ export class PitchEngine {
 
     this.groundY = height - this.opts.groundInset;
     this.g = clamp(height * 2.3, 1300, 2400);
-    this.goalDepth = clamp(width * 0.065, 44, 110);
-    this.goalH = clamp(height * 0.28, 115, 240);
+    this.goalDepth = this.opts.lowPower ? clamp(width * 0.055, 24, 52) : clamp(width * 0.065, 44, 110);
+    this.goalH = this.opts.lowPower ? clamp(height * 0.21, 90, 175) : clamp(height * 0.28, 115, 240);
     this.goalTop = Math.round((height - this.goalH) * 0.5);
     this.goalBottom = this.goalTop + this.goalH;
 

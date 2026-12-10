@@ -27,9 +27,9 @@ export function SectionHeading({
         <span className="h-px w-10 bg-gold/60" aria-hidden />
         <p className="eyebrow">{eyebrow}</p>
       </div>
-      <Tag className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl">{title}</Tag>
+      <Tag className="break-words text-4xl sm:text-6xl md:text-7xl lg:text-8xl">{title}</Tag>
       {children && (
-        <div className={cn("mt-6 max-w-2xl text-lg text-chalk/70", align === "center" && "mx-auto")}>{children}</div>
+        <div className={cn("mt-4 max-w-2xl text-base text-chalk/70 sm:mt-6 sm:text-lg", align === "center" && "mx-auto")}>{children}</div>
       )}
     </Reveal>
   );
