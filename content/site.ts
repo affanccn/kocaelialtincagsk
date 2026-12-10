@@ -344,6 +344,7 @@ export const news: NewsItem[] = [
     title: "Yeni Web Sitemiz Yayında",
     date: "2026-12-10",
     category: "Duyuru",
+    image: "/haber/yeni-web-sitemiz-yayinda.jpg",
     excerpt:
       "Kocaeli Altınçağ Spor Kulübü'nün yeni internet sitesi yayına girdi. Fikstür, puan durumu, ön kayıt ve kulüp haberlerine artık tek adresten ulaşabilirsiniz.",
     body: [
@@ -357,6 +358,7 @@ export const news: NewsItem[] = [
     title: "Hafta Sonu Maçları ve Fikstür Bilgilendirmesi",
     date: "2026-12-09",
     category: "Maç",
+    image: "/haber/hafta-sonu-maclari-ve-fikstur-bilgilendirmesi.jpg",
     excerpt:
       "Altyapı ve lig takımlarımızın haftalık maç programı KASKF üzerinden otomatik olarak güncellenmektedir. Güncel saat ve stat bilgileri için Maçlar sayfasını takip edin.",
     body: [
@@ -370,6 +372,7 @@ export const news: NewsItem[] = [
     title: "5–14 Yaş Futbol Akademisi Ön Kayıtları Devam Ediyor",
     date: "2026-12-08",
     category: "Akademi",
+    image: "/haber/futbol-akademisi-on-kayitlari-devam-ediyor.jpg",
     excerpt:
       "5–14 yaş arası çocuklar için futbol akademisi ön kayıtlarımız sürüyor. Online formu doldurun, kulübümüz sizinle iletişime geçsin.",
     body: [
