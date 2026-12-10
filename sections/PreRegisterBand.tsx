@@ -15,12 +15,13 @@ export function PreRegisterBand() {
       <div className="container relative">
         <Reveal className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
-            <p className="eyebrow mb-3">5–14 Yaş Futbol Akademisi</p>
+            <p className="eyebrow mb-3">5 Yaştan A Takıma · Futbol Akademisi</p>
             <h2 className="text-5xl sm:text-6xl md:text-7xl">
               FORMANI GİY, <span className="text-gold-gradient">SAHAYA ÇIK.</span>
             </h2>
             <p className="mt-4 text-lg text-chalk/75">
-              {club.shortName} Futbol Akademisi ön kayıtları online alınıyor. Formu birkaç dakikada doldur, seni arayalım.
+              {club.shortName} 5–14 yaş futbol akademisi ve altyapı/A takım ön kayıtları online alınıyor. Formu birkaç
+              dakikada doldur, seni arayalım.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">

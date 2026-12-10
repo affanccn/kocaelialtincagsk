@@ -26,8 +26,11 @@ export function ScrollPitch() {
 
     let killed = false;
     let cleanup = () => {};
+    let started = false;
 
-    (async () => {
+    const init = async () => {
+      if (started || killed) return;
+      started = true;
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
       if (killed) return;
       gsap.registerPlugin(ScrollTrigger);
@@ -44,27 +47,31 @@ export function ScrollPitch() {
             invalidateOnRefresh: true,
           },
         });
-        // Her çizgi data-draw="başlangıç bitiş" (0–1 aralığında kaydırma oranı)
         lines.forEach((el) => {
           const [from, to] = (el.dataset.draw ?? "0 1").split(" ").map(Number);
           tl.to(el, { strokeDashoffset: 0, duration: to - from }, from);
         });
         tl.to("[data-pitch-move]", { yPercent: -38, duration: 1 }, 0);
         tl.to("[data-pitch-ball]", { attr: { cy: 1010 }, rotate: 720, transformOrigin: "50% 50%", duration: 1 }, 0);
-        tl.set({}, {}, 1); // timeline uzunluğunu 1'e sabitle
+        tl.set({}, {}, 1);
       }, svg);
 
-      // Sayfa içeriği yüklenince yükseklik değişebilir
       const ro = new ResizeObserver(() => ScrollTrigger.refresh());
       ro.observe(document.body);
       cleanup = () => {
         ro.disconnect();
         ctx.revert();
       };
-    })();
+    };
+
+    const onFirstScroll = () => void init();
+    window.addEventListener("scroll", onFirstScroll, { passive: true, once: true });
+    const idleTimer = window.setTimeout(() => void init(), 1800);
 
     return () => {
       killed = true;
+      window.clearTimeout(idleTimer);
+      window.removeEventListener("scroll", onFirstScroll);
       cleanup();
     };
   }, [pathname]);

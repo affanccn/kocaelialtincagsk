@@ -85,7 +85,10 @@ async function saveMeta(items: UploadedNewsItem[]) {
 
 export async function getAllNews(): Promise<NewsItem[]> {
   const uploaded = await listUploadedNews();
-  return [...uploaded, ...staticNews].sort((a, b) => +new Date(b.date) - +new Date(a.date));
+  const uploadedSorted = [...uploaded].sort((a, b) => +new Date(b.date) - +new Date(a.date));
+  const staticSorted = [...staticNews].sort((a, b) => +new Date(b.date) - +new Date(a.date));
+  // Panelden eklenen yeni haberler her zaman statik haberlerin üstünde listelenir
+  return [...uploadedSorted, ...staticSorted];
 }
 
 export async function getNewsBySlug(slug: string): Promise<NewsItem | null> {

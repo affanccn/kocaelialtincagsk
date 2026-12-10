@@ -114,7 +114,7 @@ export class PitchEngine {
   /* ------------------------------------------------------------------ */
 
   resize(width: number, height: number) {
-    const maxDpr = this.opts.lowPower ? 1.5 : 2;
+    const maxDpr = this.opts.lowPower ? 1 : 2;
     this.dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     this.W = width;
     this.H = height;
@@ -238,11 +238,13 @@ export class PitchEngine {
 
   /** Bir kare ilerlet (saniye cinsinden geçen süre) ve çiz. */
   frame(elapsed: number) {
+    const stepDt = this.opts.lowPower ? 1 / 60 : FIXED_DT;
+    const maxSteps = this.opts.lowPower ? 2 : 6;
     this.acc += Math.min(elapsed, 1 / 20);
     let steps = 0;
-    while (this.acc >= FIXED_DT && steps < 6) {
-      this.step(FIXED_DT);
-      this.acc -= FIXED_DT;
+    while (this.acc >= stepDt && steps < maxSteps) {
+      this.step(stepDt);
+      this.acc -= stepDt;
       steps++;
     }
     this.updateLetters(Math.min(elapsed, 1 / 20));

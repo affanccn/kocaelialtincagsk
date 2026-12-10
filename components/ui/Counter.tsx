@@ -25,7 +25,12 @@ export function Counter({ value, duration = 2, prefix = "", suffix = "" }: { val
   }, [inView, value, duration, reduce]);
 
   return (
-    <span ref={ref} aria-label={`${prefix}${value}${suffix}`}>
+    <span ref={ref}>
+      <span className="sr-only">
+        {prefix}
+        {value.toLocaleString("tr-TR")}
+        {suffix}
+      </span>
       <span aria-hidden>
         {prefix}
         {display.toLocaleString("tr-TR")}

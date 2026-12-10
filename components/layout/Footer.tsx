@@ -9,9 +9,6 @@ export function Footer() {
   const { contact, social } = club;
   return (
     <footer className="relative overflow-hidden border-t border-chalk/10 bg-pitch-950 pb-28 pt-20 md:pb-10">
-      <div aria-hidden className="pointer-events-none absolute -right-20 -top-10 select-none font-display text-[28vw] uppercase leading-none text-chalk/[0.025]">
-        ALTINÇAĞ
-      </div>
       <div className="container relative grid gap-12 md:grid-cols-12">
         <div className="md:col-span-5">
           <div className="flex items-center gap-4">
@@ -30,7 +27,7 @@ export function Footer() {
         <nav aria-label="Alt menü" className="md:col-span-3">
           <p className="eyebrow mb-5">Menü</p>
           <ul className="grid grid-cols-2 gap-y-3 md:grid-cols-1">
-            {[{ href: "/", label: "Ana Sayfa" }, ...navigation, { href: "/on-kayit", label: "Ön Kayıt" }].map((n) => (
+            {[{ href: "/", label: "Ana Sayfa" }, ...navigation, { href: "/on-kayit", label: "Ön Kayıt" }, { href: "/gizlilik", label: "Gizlilik" }].map((n) => (
               <li key={n.href}>
                 <Link href={n.href} className="text-chalk/70 transition-colors hover:text-gold-light">
                   {n.label}
@@ -45,15 +42,20 @@ export function Footer() {
           <ul className="space-y-4 text-chalk/70">
             <li className="flex gap-3">
               <PinIcon className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-              <span>
-                {contact.address}, {contact.addressLocality} / {contact.addressRegion}
-              </span>
+              <div>
+                <p>
+                  {contact.address}, {contact.addressLocality} / {contact.addressRegion}
+                </p>
+                <p className="mt-1 text-xs text-chalk/50">
+                  Resmî Kulüp Adresi: {contact.officialAddress}
+                </p>
+              </div>
             </li>
             {contact.phones.map((p) => (
               <li key={p.tel} className="flex gap-3">
                 <PhoneIcon className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
                 <a href={`tel:${p.tel}`} className="hover:text-gold-light">
-                  {p.display} <span className="text-chalk/40">· {p.label}</span>
+                  {p.display} <span className="text-chalk/65">· {p.label}</span>
                 </a>
               </li>
             ))}
@@ -77,11 +79,15 @@ export function Footer() {
         <p>
           © {year} {club.officialName}
         </p>
-        <p>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link href="/gizlilik" className="hover:text-gold-light">
+            Gizlilik Politikası
+          </Link>
+          <span aria-hidden className="text-chalk/25">·</span>
           <a href={club.tffUrl} target="_blank" rel="noopener noreferrer" className="hover:text-gold-light">
             TFF Kulüp Kodu: {club.tffClubCode}
           </a>
-        </p>
+        </div>
       </div>
     </footer>
   );

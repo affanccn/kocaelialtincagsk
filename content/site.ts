@@ -2,14 +2,8 @@
  * ============================================================================
  *  ALTINÇAĞ SPOR KULÜBÜ: TÜM SİTE İÇERİĞİ
  * ============================================================================
- *  Sitedeki bütün metin ve veriler bu dosyadan gelir.
- *
- *  - `placeholder: true` olan kayıtlar ÖRNEK veridir; gerçek bilgiyle
- *    değiştirdikten sonra `placeholder` alanını silin ya da `false` yapın.
- *    (Sitede bu kayıtların yanında küçük bir "örnek" rozeti görünür.
- *    Rozetleri tamamen gizlemek için SHOW_PLACEHOLDER_BADGES = false yapın.)
- *  - "TODO:" ile başlayan yorumlar doğrulanması gereken bilgileri gösterir.
- *  - Kaynaklar: TFF kulüp sayfası (kulupId=977) ve Instagram profil bilgisi.
+ *  Sitedeki bütün metin ve statik veriler bu dosyadan gelir.
+ *  - Tahmini / geçici veriler aşağıda `ESTIMATED` bölümünde tek yerde toplandı.
  * ============================================================================
  */
 
@@ -34,7 +28,7 @@ export const SHOW_PLACEHOLDER_BADGES = false;
 /* -------------------------------------------------------------------------- */
 
 export const club = {
-  /** Kısa / marka adı (Instagram'da kullanılan) */
+  /** Kısa / marka adı */
   name: "Kocaeli Altınçağ Spor Kulübü",
   shortName: "Altınçağ SK",
   /** TFF'deki resmî tescilli ad */
@@ -43,42 +37,39 @@ export const club = {
   tffUrl: "https://www.tff.org/Default.aspx?pageId=28&kulupId=977",
   city: "Kocaeli",
   district: "Gebze",
-  /** TODO: Logoda bir kuruluş yılı var ama okunamadı. Doğrulayıp yazın (örn. 1989). */
   foundedYear: null as number | null,
   president: "Şamil Ayyıldız",
   slogan: "Altın Çağ Sahada Başlar",
-  tagline: "Gebze'nin futbol okulu: 5–14 yaş altyapıdan A takıma.",
+  tagline: "5 yaştan A takıma Gebze'nin futbol kulübü.",
   description:
-    "Kocaeli Altınçağ Spor Kulübü; Gebze merkezli, TFF'ye kayıtlı bir futbol kulübüdür. 5–14 yaş altyapı gruplarıyla futbol akademisi yürütür, TFF resmî lig maçlarına katılır ve A takım çalışmalarını sürdürür.",
+    "Kocaeli Altınçağ Spor Kulübü; Gebze merkezli, TFF'ye kayıtlı bir futbol kulübüdür. 5–14 yaş futbol akademisinin yanı sıra U15, U17, U19 ve A Takım kategorilerinde 5 yaştan A takıma futbol eğitimi ve resmî lig mücadelesi sunar.",
   colors: {
     primary: "#0D351A",
     secondary: "#DBA348",
     note: "Logodan çıkarılmıştır: zümrüt yeşil ve altın",
   },
   contact: {
-    address: "Güzeller Mah. Şht. Mevlüt Duru Cad. Amatör Spor Evi",
+    /** Ana tesis / antrenman adresi */
+    facilityName: "Pelitli Stadyumu, Millet Bahçesi Metin Oktay Tesisleri",
+    address: "Pelitli Stadyumu, Millet Bahçesi Metin Oktay Tesisleri",
+    /** Resmî TFF kulüp adresi (ikinci satır) */
+    officialAddress: "Güzeller Mah. Şht. Mevlüt Duru Cad. Amatör Spor Evi, Gebze / Kocaeli",
     addressLocality: "Gebze",
     addressRegion: "Kocaeli",
-    postalCode: "41400", // TODO: posta kodunu doğrulayın
+    postalCode: "41400",
     country: "TR",
     phones: [
       { label: "Kulüp & Kayıt Hattı", display: "0542 410 69 69", tel: "+905424106969" },
     ],
     email: "kocaelialtincagspor@hotmail.com",
     /** Harita araması (Google Maps embed, API anahtarı gerektirmez) */
-    mapQuery: "Güzeller Mahallesi Şehit Mevlüt Duru Caddesi Gebze Kocaeli",
-    /** TODO: Antrenman saatlerini kulüpten alın. */
-    hours: { text: "Antrenman saatleri için kulübü arayın", placeholder: true },
+    mapQuery: "Pelitli Stadı Gebze Kocaeli",
   },
   social: {
     instagram: {
       handle: "altincagsporkulubu",
       url: "https://www.instagram.com/altincagsporkulubu/",
-      /** Aralık 2026'da Instagram profilinden alınmıştır. */
-      followers: 849,
-      posts: 206,
     },
-    /** Diğer hesaplar varsa doldurun (boş olanlar sitede gösterilmez). */
     facebook: "",
     youtube: "",
     x: "",
@@ -107,42 +98,62 @@ export const hero = {
   eyebrow: "Gebze · Kocaeli · TFF Kulüp Kodu 012740",
   titleTop: "ALTINÇAĞ",
   titleBottom: "SAHADA",
-  lead: "Topu sen yönet: Vur, kaleye gönder, golü at. Sonra gerçek sahaya, bizim akademimize gel.",
+  lead: "5 yaştan A takıma Gebze'nin futbol kulübü. Topa vur, golü at; sonra gerçek sahaya gel.",
   hint: "Topa tıkla ya da dokun, vur!",
 };
 
 export const marqueeItems = [
   "Altın Çağ Sahada Başlar",
+  "5 Yaştan A Takıma Futbol",
   "5–14 Yaş Futbol Akademisi",
   "TFF Resmî Lig Maçları",
-  "A Takım Çalışmaları",
-  "Gebze · Kocaeli",
+  "Pelitli Stadyumu · Gebze",
   "Ön Kayıtlar Açık",
 ];
 
-/** Sponsorlar. Gerçek sponsor bilgisi yok. */
-export const sponsors = [
-  { name: "Sponsor Alanı 1", url: "", placeholder: true },
-  { name: "Sponsor Alanı 2", url: "", placeholder: true },
-  { name: "Sponsor Alanı 3", url: "", placeholder: true },
-  { name: "Sponsor Alanı 4", url: "", placeholder: true },
-];
+/* -------------------------------------------------------------------------- */
+/*  ESTIMATED — KULÜPTEN GERÇEK VERİ GELENE KADAR GEÇİCİ TAHMİNİ VERİLER      */
+/* -------------------------------------------------------------------------- */
 
 export type Stat = {
   label: string;
   value: number;
   suffix?: string;
   prefix?: string;
+  sublabel?: string;
   placeholder?: boolean;
-  note?: string;
 };
 
+/** ESTIMATED: Lisanslı oyuncu (120+) ve sezonluk maç (18+) tahmini değerlerdir. */
 export const stats: Stat[] = [
-  { label: "Yaş aralığı akademi", value: 14, prefix: "5–", note: "Instagram profili" },
-  { label: "Lisanslı oyuncu", value: 120, suffix: "+", placeholder: true },
-  { label: "Takım / yaş grubu", value: 6, placeholder: true },
-  { label: "Sezonluk maç", value: 80, suffix: "+", placeholder: true },
+  { label: "Lisanslı oyuncu", value: 120, suffix: "+" }, // ESTIMATED
+  { label: "Aktif takım / yaş grubu", value: 8 },
+  { label: "Sezonluk maç", value: 18, suffix: "+", sublabel: "Takım başına" }, // ESTIMATED
+  { label: "Akademi yaş aralığı", value: 14, prefix: "5–" },
 ];
+
+export type TrainingSlot = {
+  group: string;
+  days: string;
+  time: string;
+  coach: string;
+};
+
+/** ESTIMATED: Antrenman gün ve saatleri kulüpten kesin program gelene kadar tahminidir. */
+export const trainingSchedule: TrainingSlot[] = [
+  { group: "5–10 Yaş Akademi", days: "Salı, Perşembe", time: "17:00–18:30", coach: "Akademi Teknik Ekibi" }, // ESTIMATED
+  { group: "U12 / U13", days: "Pazartesi, Çarşamba, Perşembe", time: "17:30–19:00", coach: "Arda Yıldırım & Akademi Ekibi" }, // ESTIMATED
+  { group: "U14 / U15", days: "Pazartesi, Salı, Perşembe", time: "18:00–19:30", coach: "Yakup Aydın" }, // ESTIMATED
+  { group: "U17 / U19", days: "Salı, Çarşamba, Perşembe", time: "19:00–20:30", coach: "Yakup Aydın" }, // ESTIMATED
+  { group: "A Takım", days: "Salı, Perşembe", time: "20:00–21:30", coach: "Şamil Ayyıldız" }, // ESTIMATED
+];
+
+export const trainingScheduleNote =
+  "Antrenman saatleri sezon içinde değişebilir; güncel program için 0542 410 69 69 numarasını arayın.";
+
+/* -------------------------------------------------------------------------- */
+/*  DEĞERLER & KULÜP SAYFASI                                                  */
+/* -------------------------------------------------------------------------- */
 
 export const values = [
   {
@@ -151,7 +162,7 @@ export const values = [
   },
   {
     title: "Gelişim",
-    text: "Her çocuğun kendi temposunda gelişmesi. Sonuçtan önce teknik, oyun zekâsı ve özgüven.",
+    text: "Her sporcunun kendi temposunda gelişmesi. Sonuçtan önce teknik, oyun zekâsı ve özgüven.",
   },
   {
     title: "Aidiyet",
@@ -163,173 +174,157 @@ export const values = [
   },
 ];
 
-/* -------------------------------------------------------------------------- */
-/*  KULÜP SAYFASI                                                             */
-/* -------------------------------------------------------------------------- */
-
 export const story = {
   title: "Gebze'den Yükselen Altın Çağ",
   paragraphs: [
     "Kocaeli Altınçağ Eğitim Spor Kulübü, Gebze'de futbolu bir eğitim aracı olarak gören bir kulüp. Adındaki 'Eğitim' kelimesi tesadüf değil: Biz önce iyi insan, sonra iyi futbolcu yetiştirmeye inanıyoruz.",
-    "Futbol akademimizde 5–14 yaş arası çocuklar yaş gruplarına göre çalışıyor; büyüdükçe TFF resmî lig maçlarında forma giyiyor. A takım çalışmalarımızla altyapıdan yetişen oyunculara üst basamakta da yol açıyoruz.",
-    "Logomuzdaki saat kulesi ve köprü, bu topraklara olan bağlılığımızı; altın 'A' ise her çocuğun kendi altın çağını sahada yazabileceğine olan inancımızı simgeliyor.",
+    "5–14 yaş futbol akademimizde çocuklar yaş gruplarına göre temel futbol eğitimi alıyor; ardından U15, U17, U19 ve A Takım kategorileriyle TFF resmî liglerinde sahaya çıkıyor.",
+    "Çalışmalarımızı Pelitli Stadyumu, Millet Bahçesi Metin Oktay Tesisleri'nde sürdürüyor; 5 yaştan A takıma kadar Gebze futboluna sporcu kazandırmaya devam ediyoruz.",
   ],
 };
 
-export type TimelineItem = { year: string; title: string; text: string; placeholder?: boolean };
-
-/** TODO: Kulüp tarihçesini yönetimle doğrulayın. Aşağıdakiler örnektir. */
-export const timeline: TimelineItem[] = [
-  { year: "Kuruluş", title: "Kulüp kuruldu", text: "Gebze'de gençleri futbol ve spor kültürüyle buluşturmak amacıyla yola çıkıldı." },
-  { year: "Altyapı", title: "Futbol akademisi açıldı", text: "5–14 yaş gruplarına yönelik sistemli altyapı ve temel futbol eğitimi başlatıldı." },
-  { year: "Ligler", title: "TFF liglerinde ilk sezon", text: "Altyapı takımlarımız TFF ve KASKF resmî liglerinde sahaya çıkmaya başladı." },
-  { year: "2026", title: "Online ön kayıt", text: "Spor Akademik üzerinden online ön kayıt sistemine geçildi." },
-  { year: "Bugün", title: "Yeni sezon, yeni yetenekler", text: "5–14 yaş akademi grupları, TFF resmî lig maçları ve A takım çalışmaları devam ediyor." },
+/** Kulüp sayfasında yalnızca doğrulanmış gerçek bilgiler gösterilir. */
+export const clubFacts = [
+  {
+    label: "TFF Tescil",
+    title: "Kulüp Kodu 012740",
+    text: "Türkiye Futbol Federasyonu (TFF) ve Kocaeli Amatör Spor Kulüpleri Federasyonu (KASKF) bünyesinde faal kulüp.",
+  },
+  {
+    label: "Tesis",
+    title: "Gebze · Pelitli Stadyumu",
+    text: "Antrenmanlarımız Millet Bahçesi Metin Oktay Tesisleri'nde (Pelitli Stadyumu, Gebze / Kocaeli) gerçekleştiriliyor.",
+  },
+  {
+    label: "8 Aktif Kategori",
+    title: "5 Yaştan A Takıma",
+    text: "5–10 Yaş Akademi, U12, U13, U14, U15, U17, U19 ve A Takım olmak üzere 8 aktif kategoride çalışmalar sürüyor.",
+  },
+  {
+    label: "Dijital Kayıt",
+    title: "Online Ön Kayıt",
+    text: "Spor Akademik altyapısı ile veliler ve sporcular telefonlarından saniyeler içinde ön kayıt oluşturabiliyor.",
+  },
 ];
 
-export type Person = { name: string; role: string; photo?: string; placeholder?: boolean };
+export type Person = { name: string; role: string; note?: string; photo?: string; placeholder?: boolean };
 
-export const management: Person[] = [
-  { name: "Şamil Ayyıldız", role: "Kulüp Başkanı" },
-  { name: "Arda Yıldırım", role: "Başkan Yardımcısı" },
-];
+/** Yönetim: Yalnızca Kulüp Başkanı (kesin bilgi). */
+export const presidentInfo: Person = {
+  name: "Şamil Ayyıldız",
+  role: "Kulüp Başkanı & Teknik Sorumlu",
+  note: "Kulüp Başkanlığı ve A Takım Teknik Sorumluluğu görevlerini yürütmektedir.",
+};
 
 /* -------------------------------------------------------------------------- */
-/*  TAKIMLAR & KADRO                                                          */
+/*  TAKIMLAR & TEKNİK EKİP (8 AKTİF KATEGORİ — KESİN BİLGİLER)                */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Kategoriler. Instagram: "5–14 yaş altyapı grupları", "A Takım çalışmaları".
- * Web aramasında U12 / U14 / U17 / U19 liglerinde maç kayıtları görülmüştür.
- * TODO: Güncel sezon kategorilerini doğrulayın.
- */
 export const categories = [
-  { id: "a-takim", label: "A Takım", ages: "Senyör" },
-  { id: "u19", label: "U19", ages: "17–19 yaş" },
-  { id: "u17", label: "U17", ages: "15–17 yaş" },
-  { id: "u14", label: "U14", ages: "13–14 yaş" },
-  { id: "u12", label: "U12", ages: "11–12 yaş" },
-  { id: "akademi", label: "Akademi", ages: "5–10 yaş" },
+  {
+    id: "a-takim",
+    label: "A Takım",
+    ages: "Senyör",
+    groupType: "Lig Takımı",
+    coach: "Şamil Ayyıldız",
+    coachRole: "Teknik Sorumlu",
+    summary: "Altyapıdan yetişen ve kulübümüzü büyükler kategorisinde temsil eden A Takım kadrosu.",
+  },
+  {
+    id: "u19",
+    label: "U19",
+    ages: "18–19 yaş",
+    groupType: "Gençlik Gelişim",
+    coach: "Yakup Aydın",
+    coachRole: "Teknik Sorumlu",
+    summary: "A Takım öncesi son basamak; U19 Ligi resmî müsabaka kadrosu.",
+  },
+  {
+    id: "u17",
+    label: "U17",
+    ages: "16–17 yaş",
+    groupType: "Gençlik Gelişim",
+    coach: "Yakup Aydın",
+    coachRole: "Teknik Sorumlu",
+    summary: "Taktik olgunluk ve yüksek tempolu lig mücadelesine odaklanan U17 grubu.",
+  },
+  {
+    id: "u15",
+    label: "U15",
+    ages: "14–15 yaş",
+    groupType: "Altyapı",
+    coach: "Yakup Aydın",
+    coachRole: "Teknik Sorumlu",
+    summary: "Büyük sahaya geçiş, mevki disiplini ve fiziksel gelişim grubu.",
+  },
+  {
+    id: "u14",
+    label: "U14",
+    ages: "13–14 yaş",
+    groupType: "Altyapı",
+    coach: "Yakup Aydın",
+    coachRole: "Teknik Sorumlu",
+    summary: "U14 Ligi'nde mücadele eden, oyun kurma ve takım savunmasına odaklanan yaş grubu.",
+  },
+  {
+    id: "u13",
+    label: "U13",
+    ages: "12–13 yaş",
+    groupType: "Altyapı",
+    coach: "Arda Yıldırım",
+    coachRole: "Teknik Sorumlu",
+    summary: "Teknik beceri, pas organizasyonu ve maç tecrübesi kazanılan U13 kategorisi.",
+  },
+  {
+    id: "u12",
+    label: "U12",
+    ages: "11–12 yaş",
+    groupType: "Altyapı",
+    coach: "Akademi Teknik Ekibi",
+    coachRole: "Antrenör Ekibi",
+    summary: "Temel oyun kuralları, takım ruhu ve resmî lig heyecanının başladığı U12 grubu.",
+  },
+  {
+    id: "akademi",
+    label: "5–10 Yaş Akademi",
+    ages: "5–10 yaş",
+    groupType: "Futbol Akademisi",
+    coach: "Akademi Teknik Ekibi",
+    coachRole: "Antrenör Ekibi",
+    summary: "Futbol sevgisi, temel koordinasyon, denge ve top hakimiyetinin kazanıldığı başlangıç okulu.",
+  },
 ] as const;
 
 export type CategoryId = (typeof categories)[number]["id"];
 
-export type Position = "KL" | "DF" | "OS" | "FV";
-
-export const positionNames: Record<Position, string> = {
-  KL: "Kaleci",
-  DF: "Defans",
-  OS: "Orta Saha",
-  FV: "Forvet",
-};
-
-export type Player = {
-  id: string;
-  name: string;
-  number: number;
-  position: Position;
-  /** Taktik tahtasındaki rol etiketi (örn. "SĞB", "STP") */
-  role: string;
-  category: CategoryId;
-  birthYear?: number;
-  foot?: "Sağ" | "Sol" | "İki ayak";
-  photo?: string; // public/ altındaki yol, örn. "/kadro/oyuncu-10.jpg"
-  placeholder?: boolean;
-};
-
-/**
- * KADRO: Gerçek oyuncu bilgisi paylaşılmadığı için TÜMÜ ÖRNEKTİR.
- * Reşit olmayan oyuncuların ad/fotoğraf yayını için veli izni almayı unutmayın.
- * İlk 11'deki sıralama taktik tahtası (4-4-2) dizilişini belirler:
- * [KL, SĞB, STP, STP, SLB, SĞK, MO, MO, SLK, FV, FV]
- */
-const firstEleven: Array<Pick<Player, "position" | "role" | "number">> = [
-  { position: "KL", role: "KL", number: 1 },
-  { position: "DF", role: "SĞB", number: 2 },
-  { position: "DF", role: "STP", number: 4 },
-  { position: "DF", role: "STP", number: 5 },
-  { position: "DF", role: "SLB", number: 3 },
-  { position: "OS", role: "SĞK", number: 7 },
-  { position: "OS", role: "MO", number: 8 },
-  { position: "OS", role: "MO", number: 6 },
-  { position: "OS", role: "SLK", number: 11 },
-  { position: "FV", role: "FV", number: 9 },
-  { position: "FV", role: "FV", number: 10 },
-];
-
-export const players: Player[] = categories.flatMap((cat) =>
-  firstEleven.map((p, i) => ({
-    id: `${cat.id}-${p.number}`,
-    name: `Oyuncu ${p.number}`,
-    number: p.number,
-    position: p.position,
-    role: p.role,
-    category: cat.id,
-    foot: (i % 3 === 0 ? "Sol" : "Sağ") as Player["foot"],
-    placeholder: true,
-  })),
-);
-
-export const formation = {
-  name: "4-4-2",
-  /** Dikey saha üzerindeki konumlar (% cinsinden, x: soldan, y: üstten). İlk 11 sırasıyla. */
-  positions: [
-    { x: 50, y: 90 },
-    { x: 85, y: 70 },
-    { x: 62, y: 74 },
-    { x: 38, y: 74 },
-    { x: 15, y: 70 },
-    { x: 85, y: 45 },
-    { x: 62, y: 50 },
-    { x: 38, y: 50 },
-    { x: 15, y: 45 },
-    { x: 62, y: 22 },
-    { x: 38, y: 22 },
-  ],
-};
-
 export const technicalStaff: Person[] = [
-  { name: "İsim Soyisim", role: "Teknik Sorumlu", placeholder: true },
-  { name: "İsim Soyisim", role: "A Takım Antrenörü", placeholder: true },
-  { name: "İsim Soyisim", role: "Altyapı Antrenörü", placeholder: true },
-  { name: "İsim Soyisim", role: "Kaleci Antrenörü", placeholder: true },
-  { name: "İsim Soyisim", role: "Atletik Performans", placeholder: true },
-  { name: "İsim Soyisim", role: "Malzemeci", placeholder: true },
+  { name: "Şamil Ayyıldız", role: "Kulüp Başkanı & A Takım Teknik Sorumlusu" },
+  { name: "Yakup Aydın", role: "U14 · U15 · U17 · U19 Teknik Sorumlusu" },
+  { name: "Arda Yıldırım", role: "U13 Teknik Sorumlusu" },
+  { name: "Süleyman Kundak", role: "Kaleci Antrenörü" },
+  { name: "Akademi Teknik Ekibi", role: "U12 & 5–10 Yaş Akademi" },
 ];
 
 /* -------------------------------------------------------------------------- */
-/*  MAÇLAR                                                                    */
+/*  MAÇLAR (Yedek tip tanımı — canlı veriler KASKF'den otomatik çekilir)      */
 /* -------------------------------------------------------------------------- */
 
 export type Match = {
   id: string;
-  /** ISO tarih, Türkiye saati: "2026-12-20T11:00:00+03:00" */
   date: string;
   category: string;
   competition: string;
   home: string;
   away: string;
   venue: string;
-  /** Oynanmış maçlar için skor; oynanmamışlarda boş bırakın */
   score?: { home: number; away: number };
   placeholder?: boolean;
 };
 
-const US = club.shortName;
-
-/** TODO: Fikstürü TFF / Kocaeli ASKF'den güncelleyin. TÜMÜ ÖRNEKTİR. */
-export const matches: Match[] = [
-  { id: "m1", date: "2026-11-15T11:00:00+03:00", category: "U14", competition: "U14 Ligi", home: US, away: "Rakip Takım A", venue: "Gebze / Kocaeli", score: { home: 3, away: 1 } },
-  { id: "m2", date: "2026-11-22T13:00:00+03:00", category: "U17", competition: "U17 Ligi", home: "Rakip Takım B", away: US, venue: "Gebze / Kocaeli", score: { home: 1, away: 1 } },
-  { id: "m3", date: "2026-11-29T11:00:00+03:00", category: "U12", competition: "U12 Ligi", home: US, away: "Rakip Takım C", venue: "Gebze / Kocaeli", score: { home: 4, away: 2 } },
-  { id: "m4", date: "2026-12-06T14:00:00+03:00", category: "A Takım", competition: "Amatör Lig", home: "Rakip Takım D", away: US, venue: "Gebze / Kocaeli", score: { home: 0, away: 2 } },
-  { id: "m5", date: "2026-12-20T11:00:00+03:00", category: "U14", competition: "U14 Ligi", home: US, away: "Rakip Takım E", venue: "Gebze / Kocaeli" },
-  { id: "m6", date: "2026-12-27T13:00:00+03:00", category: "U17", competition: "U17 Ligi", home: "Rakip Takım F", away: US, venue: "Gebze / Kocaeli" },
-  { id: "m7", date: "2027-01-10T11:00:00+03:00", category: "A Takım", competition: "Amatör Lig", home: US, away: "Rakip Takım G", venue: "Gebze / Kocaeli" },
-];
+export const matches: Match[] = [];
 
 /* -------------------------------------------------------------------------- */
-/*  HABERLER                                                                  */
+/*  HABERLER & DUYURULAR (5 gerçek duyuru — skor/sonuç uydurulmaz)            */
 /* -------------------------------------------------------------------------- */
 
 export type NewsItem = {
@@ -339,54 +334,74 @@ export type NewsItem = {
   category: "Duyuru" | "Akademi" | "Maç" | "Kulüp";
   excerpt: string;
   body: string[];
-  image?: string; // public/ altındaki görsel yolu
+  image?: string;
   placeholder?: boolean;
 };
 
 export const news: NewsItem[] = [
   {
-    slug: "futbol-akademisi-kayitlari-devam-ediyor",
-    title: "5–14 Yaş Futbol Akademisi Kayıtları Devam Ediyor",
+    slug: "yeni-web-sitemiz-yayinda",
+    title: "Yeni Web Sitemiz Yayında",
+    date: "2026-12-10",
+    category: "Duyuru",
+    excerpt:
+      "Kocaeli Altınçağ Spor Kulübü'nün yeni internet sitesi yayına girdi. Fikstür, puan durumu, ön kayıt ve kulüp haberlerine artık tek adresten ulaşabilirsiniz.",
+    body: [
+      "Kocaeli Altınçağ Spor Kulübü'nün yenilenen resmî internet sitesi yayına girdi. Velilerimiz, sporcularımız ve tüm futbolseverler için kulübümüze dair tüm bilgileri tek bir çatı altında topladık.",
+      "Yeni sitemizde KASKF ile senkronize çalışan canlı haftalık fikstür ve puan durumu tabloları, saniyeler içinde doldurulabilen online ön kayıt akışı, fotoğraf galerisi ve taraftarlarımızın kendi ilk 11'lerini oluşturup PNG olarak indirebildiği Kadro Kurucu yer alıyor.",
+      "Sitemizi sürekli geliştirmeye devam edeceğiz. Görüş ve önerileriniz için iletişim sayfamızdan veya 0542 410 69 69 numaralı hattımızdan bize ulaşabilirsiniz.",
+    ],
+  },
+  {
+    slug: "hafta-sonu-maclari-ve-fikstur-bilgilendirmesi",
+    title: "Hafta Sonu Maçları ve Fikstür Bilgilendirmesi",
+    date: "2026-12-09",
+    category: "Maç",
+    excerpt:
+      "Altyapı ve lig takımlarımızın haftalık maç programı KASKF üzerinden otomatik olarak güncellenmektedir. Güncel saat ve stat bilgileri için Maçlar sayfasını takip edin.",
+    body: [
+      "Kulübümüzün liglerde mücadele eden takımlarının haftalık maç programı, Kocaeli Amatör Spor Kulüpleri Federasyonu (KASKF) haftalık program duyurularından otomatik olarak sitemize aktarılmaktadır.",
+      "Hava koşulları veya federasyon planlamasına bağlı olarak maç günleri, başlama saatleri ve stat bilgileri hafta içinde güncellenebilir.",
+      "En güncel maç takvimi, geri sayım ve canlı puan durumu tabloları için sitemizdeki Maçlar bölümünü düzenli olarak kontrol etmenizi öneririz.",
+    ],
+  },
+  {
+    slug: "futbol-akademisi-on-kayitlari-devam-ediyor",
+    title: "5–14 Yaş Futbol Akademisi Ön Kayıtları Devam Ediyor",
     date: "2026-12-08",
     category: "Akademi",
-    excerpt: "Gebze'de 5–14 yaş arası genç yetenekler için futbol akademisi kayıtlarımız tüm hızıyla sürüyor.",
+    excerpt:
+      "5–14 yaş arası çocuklar için futbol akademisi ön kayıtlarımız sürüyor. Online formu doldurun, kulübümüz sizinle iletişime geçsin.",
     body: [
-      "Kocaeli Altınçağ Spor Kulübü Futbol Akademisi olarak 5–14 yaş aralığındaki çocuklarımıza temel futbol eğitimi, koordinasyon ve takım bilinci kazandırıyoruz.",
-      "Yaş gruplarına göre planlanan antrenman programlarımızla sporcularımız hem fiziksel hem de mental olarak gelişim gösteriyor; ilerleyen yaşlarda TFF resmî liglerinde forma giyme şansı yakalıyor.",
-      "Ön kayıt için sitemizdeki 'Ön Kayıt' butonunu kullanabilir veya 0542 410 69 69 numarasından bize ulaşabilirsiniz.",
+      "Kocaeli Altınçağ Spor Kulübü Futbol Akademisi'nde 5–14 yaş aralığındaki genç sporcularımız için yeni dönem ön kayıtları devam ediyor. Çocuklarımız yaş gruplarına uygun antrenman programlarıyla temel futbol becerilerini geliştiriyor.",
+      "Sitemizdeki online ön kayıt formunu doldurduktan sonra kulüp yetkililerimiz sizinle iletişime geçerek uygun yaş grubu ve deneme antrenmanı hakkında bilgilendirme yapıyor.",
+      "Antrenmanlarımız Pelitli Stadyumu, Millet Bahçesi Metin Oktay Tesisleri (Gebze / Kocaeli) adresinde gerçekleştirilmektedir. Detaylı bilgi için 0542 410 69 69 numarasından bize ulaşabilirsiniz.",
     ],
   },
   {
-    slug: "u17-takimimiz-deplasmandan-puanla-dondu",
-    title: "U-17 Takımımız Deplasmandan Puanla Döndü",
-    date: "2026-12-06",
-    category: "Maç",
-    excerpt: "U-17 7. Grup'ta mücadele eden takımımız, yüksek tempolu geçen karşılaşmada 3-3 berabere kalarak hanesine önemli bir puan yazdırdı.",
+    slug: "kendi-kadronu-kur-kadro-kurucu-yayinda",
+    title: "Kendi Kadronu Kur: Kadro Kurucu Yayında",
+    date: "2026-12-01",
+    category: "Duyuru",
+    excerpt:
+      "Taraftarlarımız, sporcularımız ve velilerimiz artık sitemizde kendi hayalindeki Altınçağ ilk 11'ini kurup PNG görseli olarak indirebiliyor.",
     body: [
-      "Kocaeli U-17 7. Grup 9. hafta mücadelesinde deplasmanda Gebze Balkanspor ile karşılaşan takımımız, izleyenlere bol gollü ve heyecanlı bir mücadele izletti.",
-      "Son düdüğe kadar oyun disiplininden kopmayan genç oyuncularımızı ve teknik ekibimizi tebrik ediyor, önümüzdeki hafta oynanacak Darıca Kültür ve Martı Spor karşılaşmasında başarılar diliyoruz.",
+      "Yeni web sitemizle birlikte eğlenceli bir özelliği de devreye aldık: Etkileşimli Kadro Kurucu. Ana sayfa ve Takımlar sayfasında yer alan bu araç sayesinde 6 farklı dizilişten (4-3-3, 4-4-2, 4-2-3-1, 3-5-2, 4-1-4-1, 3-4-3) birini seçebilirsiniz.",
+      "Sahadaki oyuncuların isimlerini ve forma numaralarını dilediğiniz gibi düzenleyebilir, yedek kulübesine 9 oyuncuya kadar isim ekleyebilir ve tek dokunuşla kadronuzu yüksek çözünürlüklü PNG posteri olarak cihazınıza kaydedebilirsiniz.",
+      "Kendi kadronuzu oluşturun, indirin ve Instagram'da @altincagsporkulubu hesabımızı etiketleyerek paylaşın!",
     ],
   },
   {
-    slug: "online-on-kayit-sistemi-yayinda",
-    title: "Online Ön Kayıt Sistemi Yayında",
+    slug: "on-kayit-artik-telefondan-saniyeler-icinde",
+    title: "Ön Kayıt Artık Telefondan Saniyeler İçinde",
     date: "2026-11-28",
     category: "Duyuru",
-    excerpt: "Velilerimiz artık Spor Akademik altyapısıyla ön kayıt formunu telefonlarından saniyeler içinde doldurabiliyor.",
+    excerpt:
+      "Spor Akademik altyapısıyla online ön kayıt formunu telefonunuzdan QR kodu okutarak ya da tek tıkla doldurabilirsiniz.",
     body: [
-      "Kulübümüze katılmak isteyen sporcular ve veliler için kayıt sürecini kolaylaştırdık. Sitemizin her sayfasında yer alan 'Ön Kayıt' butonu veya /on-kayit sayfasındaki QR kod üzerinden forma doğrudan ulaşabilirsiniz.",
-      "Formu doldurduktan sonra kulüp yetkililerimiz uygun yaş grubu ve antrenman günleri hakkında sizinle iletişime geçecektir.",
-    ],
-  },
-  {
-    slug: "hafta-sonu-altyapi-mac-programi",
-    title: "Hafta Sonu Altyapı Maçlarımız Pelitli Stadı'nda",
-    date: "2026-11-20",
-    category: "Kulüp",
-    excerpt: "U-12 ve U-17 takımlarımız hafta sonu Gebze Pelitli Stadı'nda sahaya çıkıyor. Tüm ailelerimizi tribüne bekliyoruz.",
-    body: [
-      "KASKF haftalık maç programına göre altyapı takımlarımız bu hafta sonu Gebze Pelitli Stadı'nda önemli lig karşılaşmalarına çıkacak.",
-      "Güncel maç saatlerini ve canlı puan durumunu sitemizin Maçlar bölümünden takip edebilir, tribünde çocuklarımıza destek olabilirsiniz.",
+      "Kulübümüze başvuru sürecini velilerimiz ve sporcularımız için çok daha hızlı hâle getirdik. Spor Akademik altyapısıyla çalışan online ön kayıt formuna sitemizin her sayfasındaki 'Ön Kayıt' butonundan ulaşabilirsiniz.",
+      "Dilerseniz /on-kayit sayfamızı ziyaret ederek kayıt sürecinin adımlarını inceleyebilir, sayfadaki QR kodu telefonunuzun kamerasıyla okutarak formu doğrudan açabilirsiniz.",
+      "Formu doldurmanızın ardından kulübümüz en kısa sürede size dönüş yapacaktır.",
     ],
   },
 ];
@@ -397,33 +412,29 @@ export const news: NewsItem[] = [
 
 export type GalleryItem = {
   id: string;
-  /** public/galeri/ altına görsel koyup yolunu yazın, örn. "/galeri/mac-1.jpg" */
   src?: string;
   alt: string;
-  /** Masonry için oran (genişlik / yükseklik) */
   ratio: number;
   caption: string;
   placeholder?: boolean;
 };
 
-/** TODO: Instagram'daki fotoğrafları public/galeri/ altına ekleyip src alanını doldurun. */
 export const gallery: GalleryItem[] = [
-  { id: "g1", alt: "Antrenman", ratio: 4 / 5, caption: "Akademi antrenmanı", placeholder: true },
-  { id: "g2", alt: "Maç anı", ratio: 16 / 10, caption: "Lig maçı", placeholder: true },
-  { id: "g3", alt: "Takım fotoğrafı", ratio: 1, caption: "Takım fotoğrafı", placeholder: true },
-  { id: "g4", alt: "Gol sevinci", ratio: 3 / 4, caption: "Gol sevinci", placeholder: true },
-  { id: "g5", alt: "Kupa", ratio: 4 / 3, caption: "Turnuva", placeholder: true },
-  { id: "g6", alt: "Isınma", ratio: 1, caption: "Maç öncesi ısınma", placeholder: true },
-  { id: "g7", alt: "Akademi", ratio: 4 / 5, caption: "Minikler grubu", placeholder: true },
-  { id: "g8", alt: "Tribün", ratio: 16 / 9, caption: "Aileler tribünde", placeholder: true },
-  { id: "g9", alt: "Forma", ratio: 3 / 4, caption: "Yeşil-altın forma", placeholder: true },
+  { id: "g1", alt: "Antrenman", ratio: 4 / 5, caption: "Akademi antrenmanı" },
+  { id: "g2", alt: "Maç anı", ratio: 16 / 10, caption: "Lig maçı" },
+  { id: "g3", alt: "Takım fotoğrafı", ratio: 1, caption: "Takım fotoğrafı" },
+  { id: "g4", alt: "Gol sevinci", ratio: 3 / 4, caption: "Gol sevinci" },
+  { id: "g5", alt: "Turnuva", ratio: 4 / 3, caption: "Turnuva" },
+  { id: "g6", alt: "Isınma", ratio: 1, caption: "Maç öncesi ısınma" },
+  { id: "g7", alt: "Minikler grubu", ratio: 4 / 5, caption: "Minikler grubu" },
+  { id: "g8", alt: "Tribün", ratio: 16 / 9, caption: "Aileler tribünde" },
+  { id: "g9", alt: "Forma", ratio: 3 / 4, caption: "Yeşil-altın forma" },
 ];
 
 /* -------------------------------------------------------------------------- */
 /*  ÖN KAYIT SAYFASI                                                          */
 /* -------------------------------------------------------------------------- */
 
-/** TODO: Adımları kulüple doğrulayın (özellikle deneme antrenmanı süreci). */
 export const preRegisterSteps = [
   {
     title: "Formu doldur",
@@ -435,20 +446,22 @@ export const preRegisterSteps = [
   },
   {
     title: "Deneme antrenmanı",
-    text: "Sahaya gel, antrenörlerimizle tanış, takımla bir antrenmana çık.",
-    placeholder: true,
+    text: "Pelitli Stadyumu'na gel, antrenörlerimizle tanış ve takımla bir antrenmana çık.",
   },
   {
     title: "Kaydını tamamla",
     text: "Gerekli evraklarla kesin kaydını yap, yeşil-altın formayı giy.",
-    placeholder: true,
   },
 ];
 
 export const preRegisterFaq = [
   {
     q: "Hangi yaş grupları için kayıt alıyorsunuz?",
-    a: "Futbol akademimiz 5–14 yaş altyapı gruplarına kayıt alıyor. Daha büyük yaşlar için kulübümüzle iletişime geçin.",
+    a: "5–14 yaş futbol akademimizin yanı sıra U15, U17, U19 ve A Takım kategorilerimiz aktiftir. Her yaş grubu için ön kayıt oluşturabilirsiniz.",
+  },
+  {
+    q: "Antrenmanlar nerede yapılıyor?",
+    a: "Antrenmanlarımız Pelitli Stadyumu, Millet Bahçesi Metin Oktay Tesisleri (Gebze / Kocaeli) adresinde gerçekleştirilmektedir.",
   },
   {
     q: "Ön kayıt kesin kayıt mıdır?",

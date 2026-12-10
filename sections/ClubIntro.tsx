@@ -47,6 +47,7 @@ export function ClubIntro() {
               <p className="mt-3 font-condensed text-sm font-semibold uppercase tracking-[0.16em] text-chalk/70">
                 {s.label}
               </p>
+              {s.sublabel && <p className="mt-0.5 text-xs text-chalk/45">{s.sublabel}</p>}
             </Reveal>
           ))}
         </div>

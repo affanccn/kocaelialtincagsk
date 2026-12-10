@@ -1,15 +1,15 @@
-import { club, management, story, timeline, values } from "@/content/site";
+import { club, clubFacts, presidentInfo, story, values } from "@/content/site";
 import { buildMetadata } from "@/lib/seo";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { TiltCard } from "@/components/ui/TiltCard";
-import { PlaceholderBadge } from "@/components/ui/PlaceholderBadge";
 import { Logo } from "@/components/ui/Logo";
+import { TrainingSchedule } from "@/sections/TrainingSchedule";
 import { PreRegisterBand } from "@/sections/PreRegisterBand";
 
 export const metadata = buildMetadata({
   title: "Kulüp",
-  description: `${club.officialName} hikâyesi, tarihçesi, değerleri ve yönetim kurulu.`,
+  description: `${club.officialName} hakkında, değerlerimiz, antrenman tesisimiz ve kulüp başkanı.`,
   path: "/kulup",
 });
 
@@ -46,37 +46,26 @@ export default function ClubPage() {
                 <p className="mt-1 font-condensed text-xs uppercase tracking-[0.28em] text-chalk/60">
                   {club.district} · {club.city}
                 </p>
-                <p className="mt-4 text-xs text-chalk/55">
-                  Renkler: Zümrüt Yeşil &amp; Altın
-                </p>
+                <p className="mt-4 text-xs text-chalk/55">Renkler: Zümrüt Yeşil &amp; Altın</p>
               </div>
             </Reveal>
           </div>
         </div>
       </section>
 
-      {/* Tarihçe Zaman Çizelgesi */}
+      {/* Doğrulanmış Kulüp Bilgileri */}
       <section className="section border-t border-chalk/10">
-        <div className="container max-w-4xl">
-          <SectionHeading index="02" eyebrow="Tarihçe" title="ZAMAN ÇİZELGESİ" />
-          <ol className="relative space-y-8 border-l border-gold/30 pl-8">
-            {timeline.map((item, i) => (
-              <Reveal key={`${item.year}-${i}`} as="li" delay={i * 0.06} className="relative">
-                <span
-                  aria-hidden
-                  className="absolute -left-[39px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-gold bg-night"
-                />
-                <div className="card p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-display text-2xl text-gold-light">{item.year}</span>
-                    <PlaceholderBadge show={item.placeholder} />
-                  </div>
-                  <h3 className="mt-2 text-3xl text-chalk">{item.title}</h3>
-                  <p className="mt-2 text-chalk/70">{item.text}</p>
-                </div>
+        <div className="container">
+          <SectionHeading index="02" eyebrow="Kısaca Biz" title="KULÜP YAPIMIZ" />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {clubFacts.map((fact, i) => (
+              <Reveal key={fact.title} delay={i * 0.06} className="card p-6">
+                <span className="eyebrow">{fact.label}</span>
+                <h3 className="mt-3 text-3xl text-chalk">{fact.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-chalk/70">{fact.text}</p>
               </Reveal>
             ))}
-          </ol>
+          </div>
         </div>
       </section>
 
@@ -98,24 +87,19 @@ export default function ClubPage() {
         </div>
       </section>
 
-      {/* Yönetim Kurulu */}
+      {/* Kulüp Başkanı (tek kişilik kart) */}
       <section className="section border-t border-chalk/10">
         <div className="container">
-          <SectionHeading index="04" eyebrow="Yönetim" title="YÖNETİM KURULU" />
-          <div className="grid max-w-3xl gap-5 sm:grid-cols-2">
-            {management.map((person, i) => (
-              <Reveal key={`${person.role}-${i}`} delay={i * 0.07} className="card p-6">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="eyebrow">{person.role}</span>
-                  <PlaceholderBadge show={person.placeholder} />
-                </div>
-                <h3 className="mt-4 text-3xl text-chalk">{person.name}</h3>
-              </Reveal>
-            ))}
-          </div>
+          <SectionHeading index="04" eyebrow="Yönetim" title="KULÜP BAŞKANI" />
+          <Reveal className="card max-w-xl p-7 sm:p-8">
+            <span className="eyebrow">{presidentInfo.role}</span>
+            <h3 className="mt-3 text-4xl text-gold-light sm:text-5xl">{presidentInfo.name}</h3>
+            {presidentInfo.note && <p className="mt-3 text-sm leading-relaxed text-chalk/75">{presidentInfo.note}</p>}
+          </Reveal>
         </div>
       </section>
 
+      <TrainingSchedule />
       <PreRegisterBand />
     </div>
   );

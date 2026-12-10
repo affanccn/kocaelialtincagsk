@@ -8,7 +8,7 @@ type PageMeta = {
   path: string;
 };
 
-export const defaultDescription = `${club.name}: Gebze / Kocaeli'de 5–14 yaş futbol akademisi, TFF resmî lig maçları ve A takım. Ön kayıtlar açık.`;
+export const defaultDescription = `${club.name}: 5 yaştan A takıma Gebze'nin futbol kulübü. 5–14 yaş futbol akademisi, altyapı ligleri, A Takım ve online ön kayıt.`;
 
 export function buildMetadata({ title, description = defaultDescription, path }: PageMeta): Metadata {
   const fullTitle = title ? `${title} | ${club.shortName}` : `${club.name} | Gebze Futbol Akademisi`;

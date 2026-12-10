@@ -35,8 +35,8 @@ export default function PreRegisterPage() {
                 }
                 className="mb-8"
               >
-                5–14 yaş futbol akademisi ve altyapı gruplarımız için ön kayıt formunu birkaç dakikada doldurabilirsin.
-                Form, kulübümüzün kullandığı Spor Akademik sisteminde yeni sekmede açılır.
+                5–14 yaş futbol akademisi ile U15, U17, U19 ve A Takım kategorilerimiz için ön kayıt formunu birkaç
+                dakikada doldurabilirsin. Form, kulübümüzün kullandığı Spor Akademik sisteminde yeni sekmede açılır.
               </SectionHeading>
 
               <div className="flex flex-wrap items-center gap-4">

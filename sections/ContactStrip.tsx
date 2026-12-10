@@ -30,9 +30,12 @@ export function ContactStrip({ isFullPage = false }: { isFullPage?: boolean }) {
               <li className="flex gap-4">
                 <PinIcon className="mt-1 h-6 w-6 shrink-0 text-gold" />
                 <div>
-                  <p className="eyebrow">Adres</p>
-                  <p className="mt-1 text-chalk/85">
+                  <p className="eyebrow">Antrenman &amp; Tesis Adresi</p>
+                  <p className="mt-1 text-chalk/90">
                     {contact.address}, {contact.addressLocality} / {contact.addressRegion}
+                  </p>
+                  <p className="mt-2 text-xs text-chalk/55">
+                    <span className="font-semibold text-chalk/75">Resmî Kulüp Adresi:</span> {contact.officialAddress}
                   </p>
                 </div>
               </li>

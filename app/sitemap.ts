@@ -4,7 +4,7 @@ import { absoluteUrl } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  const staticRoutes = ["/", "/kulup", "/takimlar", "/maclar", "/haberler", "/galeri", "/on-kayit", "/iletisim"];
+  const staticRoutes = ["/", "/kulup", "/takimlar", "/maclar", "/haberler", "/galeri", "/on-kayit", "/iletisim", "/gizlilik"];
 
   return [
     ...staticRoutes.map((route) => ({

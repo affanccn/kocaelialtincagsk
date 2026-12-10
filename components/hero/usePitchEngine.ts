@@ -51,13 +51,7 @@ export function usePitchEngine({ containerRef, canvasRef, letterSelector = "[dat
       if (reduce) engine.renderStatic();
     };
 
-    measure();
-    // Fontlar yüklendikten sonra harf kutularını yeniden ölç
-    document.fonts?.ready.then(measure);
-
-    const ro = new ResizeObserver(measure);
-    ro.observe(container);
-
+    let ro: ResizeObserver | null = null;
     let raf = 0;
     let last = 0;
     let visible = true;
@@ -146,11 +140,18 @@ export function usePitchEngine({ containerRef, canvasRef, letterSelector = "[dat
     container.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerup", onPointerUp);
 
-    start();
+    const bootTimer = window.setTimeout(() => {
+      measure();
+      document.fonts?.ready.then(measure);
+      ro = new ResizeObserver(measure);
+      ro.observe(container);
+      start();
+    }, lowPower ? 650 : 120);
 
     return () => {
+      window.clearTimeout(bootTimer);
       stop();
-      ro.disconnect();
+      ro?.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       container.removeEventListener("pointerdown", onPointerDown);

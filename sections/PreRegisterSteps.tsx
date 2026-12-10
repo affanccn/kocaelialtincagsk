@@ -2,7 +2,6 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { preRegisterSteps } from "@/content/site";
-import { PlaceholderBadge } from "@/components/ui/PlaceholderBadge";
 
 /** 4 adımlık animasyonlu ön kayıt süreci. */
 export function PreRegisterSteps() {
@@ -26,7 +25,6 @@ export function PreRegisterSteps() {
             <span className="relative z-10 grid h-12 w-12 place-items-center rounded-full border border-gold/50 bg-night font-display text-2xl text-gold-light shadow-[0_0_24px_rgb(var(--c-gold)/0.25)]">
               0{idx + 1}
             </span>
-            <PlaceholderBadge show={step.placeholder} />
           </div>
           <h3 className="text-3xl text-chalk">{step.title}</h3>
           <p className="mt-3 text-sm leading-relaxed text-chalk/70">{step.text}</p>

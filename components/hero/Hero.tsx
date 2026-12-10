@@ -11,7 +11,8 @@ import type { Side } from "@/lib/physics/PitchEngine";
 
 function SplitWord({ text, className, letterClassName }: { text: string; className?: string; letterClassName?: string }) {
   return (
-    <span className={className} aria-label={text}>
+    <span className={className}>
+      <span className="sr-only">{text}</span>
       {Array.from(text).map((ch, i) => (
         <span
           key={`${ch}-${i}`}

@@ -163,7 +163,8 @@
   display: grid;
   place-items: center;
   background: rgb(var(--c-night));
-  animation: loader-out 0.5s ease 1.6s forwards;
+  pointer-events: none;
+  animation: loader-out 0.35s ease 0.55s forwards;
 }
 .site-loader__ball {
   animation: loader-bounce 0.55s cubic-bezier(0.3, 0, 0.7, 1) infinite alternate;
@@ -200,6 +201,15 @@ html.has-ball-cursor button {
 }
 @media (min-width: 1024px) {
   .masonry { columns: 3; }
+}
+
+@media (max-width: 767px) {
+  .grain {
+    animation: none;
+  }
+  .site-loader {
+    display: none;
+  }
 }
 
 /* ==========================================================================

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Barlow_Condensed, Inter } from "next/font/google";
+import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 import { club } from "@/content/site";
 import { SITE_URL } from "@/lib/site-url";
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <MobileStickyCTA />
         <BallCursor />
+        <Analytics />
         <div className="grain" aria-hidden />
         <script
           type="application/ld+json"
