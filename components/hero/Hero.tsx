@@ -9,7 +9,7 @@ import { BallIcon } from "@/components/ui/BallIcon";
 import { usePitchEngine } from "./usePitchEngine";
 import type { Side } from "@/lib/physics/PitchEngine";
 
-function SplitWord({ text, className }: { text: string; className?: string }) {
+function SplitWord({ text, className, letterClassName }: { text: string; className?: string; letterClassName?: string }) {
   return (
     <span className={className} aria-label={text}>
       {Array.from(text).map((ch, i) => (
@@ -17,7 +17,7 @@ function SplitWord({ text, className }: { text: string; className?: string }) {
           key={`${ch}-${i}`}
           data-letter
           aria-hidden
-          className="inline-block will-change-transform transition-[filter] duration-150 data-[hit]:brightness-125"
+          className={`inline-block will-change-transform transition-[filter] duration-150 data-[hit]:brightness-125 ${letterClassName ?? ""}`}
         >
           {ch === " " ? "\u00A0" : ch}
         </span>
@@ -107,7 +107,7 @@ export function Hero() {
         </motion.p>
 
         <h1 className="flex flex-col items-center text-[clamp(4.2rem,14.5vw,12.5rem)] leading-[0.86]">
-          <SplitWord text={hero.titleTop} className="text-gold-gradient drop-shadow-[0_12px_35px_rgba(0,0,0,0.6)]" />
+          <SplitWord text={hero.titleTop} letterClassName="text-gold-gradient drop-shadow-[0_12px_35px_rgba(0,0,0,0.6)]" />
           <SplitWord text={hero.titleBottom} className="text-chalk drop-shadow-[0_12px_35px_rgba(0,0,0,0.6)]" />
         </h1>
 

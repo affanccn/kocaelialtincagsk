@@ -49,11 +49,11 @@ export function Header() {
         )}
       >
         <div className="container flex h-[var(--header-h)] items-center justify-between gap-4">
-          <Link href="/" className="group flex items-center gap-3" aria-label={`${club.name}: Ana sayfa`}>
-            <Logo size={44} priority className="transition-transform duration-500 group-hover:rotate-[360deg]" />
+          <Link href="/" className="group flex items-center gap-3.5" aria-label={`${club.name}: Ana sayfa`}>
+            <Logo size={60} priority className="h-12 w-12 transition-transform duration-500 group-hover:rotate-[360deg] sm:h-[60px] sm:w-[60px]" />
             <span className="hidden flex-col leading-none sm:flex">
-              <span className="font-display text-xl uppercase tracking-wide text-chalk">Altınçağ</span>
-              <span className="font-condensed text-[11px] font-semibold uppercase tracking-[0.3em] text-gold">Spor Kulübü</span>
+              <span className="font-display text-2xl uppercase tracking-wide text-chalk md:text-[28px]">Altınçağ</span>
+              <span className="mt-0.5 font-condensed text-xs font-semibold uppercase tracking-[0.3em] text-gold md:text-[13px]">Spor Kulübü</span>
             </span>
           </Link>
 

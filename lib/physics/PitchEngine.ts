@@ -69,7 +69,8 @@ export class PitchEngine {
 
   private goalDepth = 80;
   private goalH = 180;
-  private crossY = 0;
+  private goalTop = 0;
+  private goalBottom = 0;
   private readonly barT = 7;
 
   private ball: Ball = { x: 0, y: 0, vx: 0, vy: 0, r: 24, angle: 0, spin: 0 };
@@ -124,9 +125,10 @@ export class PitchEngine {
 
     this.groundY = height - this.opts.groundInset;
     this.g = clamp(height * 2.3, 1300, 2400);
-    this.goalDepth = clamp(width * 0.065, 42, 110);
-    this.goalH = clamp(height * 0.24, 96, 210);
-    this.crossY = this.groundY - this.goalH;
+    this.goalDepth = clamp(width * 0.065, 44, 110);
+    this.goalH = clamp(height * 0.28, 115, 240);
+    this.goalTop = Math.round((height - this.goalH) * 0.5);
+    this.goalBottom = this.goalTop + this.goalH;
 
     const r = clamp(width * 0.022, 17, 30);
     if (r !== this.ball.r || !this.sprite) {
@@ -386,16 +388,20 @@ export class PitchEngine {
 
     toLocal();
     // Üst direk / ağ çatısı
-    const hit = this.collideRect(-b.r * 2, this.crossY - this.barT / 2, this.goalDepth + b.r * 2, this.barT, 0.62);
-    if (hit && hit.impact > 60) {
-      // Direğe çarpma: ağı biraz salla
-      this.pokeNet(side, this.goalDepth * 0.8, this.crossY + 6, 0, hit.impact * 0.004);
+    const hitTop = this.collideRect(-b.r * 2, this.goalTop - this.barT / 2, this.goalDepth + b.r * 2, this.barT, 0.62);
+    if (hitTop && hitTop.impact > 60) {
+      this.pokeNet(side, this.goalDepth * 0.8, this.goalTop + 6, 0, hitTop.impact * 0.004);
+    }
+    // Alt direk / taban
+    const hitBot = this.collideRect(-b.r * 2, this.goalBottom - this.barT / 2, this.goalDepth + b.r * 2, this.barT, 0.62);
+    if (hitBot && hitBot.impact > 60) {
+      this.pokeNet(side, this.goalDepth * 0.8, this.goalBottom - 6, 0, -hitBot.impact * 0.004);
     }
 
     // Arka duvar
     if (b.x - b.r < 0) {
       b.x = b.r;
-      const inside = b.y > this.crossY;
+      const inside = b.y > this.goalTop && b.y < this.goalBottom;
       if (b.vx < 0) {
         if (inside) {
           this.pokeNet(side, 0, b.y, b.vx * 0.012, b.vy * 0.004);
@@ -407,10 +413,10 @@ export class PitchEngine {
     }
 
     // Kale içi: ağ topu yavaşlatır
-    const inGoal = b.x < this.goalDepth && b.y > this.crossY;
+    const inGoal = b.x < this.goalDepth && b.y > this.goalTop && b.y < this.goalBottom;
     if (inGoal) {
       b.vx *= 0.985;
-      if (this.goalLock <= 0 && b.x < this.goalDepth * 0.72 && b.y - b.r * 0.3 > this.crossY) {
+      if (this.goalLock <= 0 && b.x < this.goalDepth * 0.72 && b.y - b.r * 0.3 > this.goalTop && b.y + b.r * 0.3 < this.goalBottom) {
         this.scoreGoal(side);
       }
     }
@@ -502,7 +508,7 @@ export class PitchEngine {
     // Genelde uzak kaleyi hedefle
     const side: Side = force ? (b.x > this.W / 2 ? "left" : "right") : Math.random() < 0.75 ? (b.x > this.W / 2 ? "left" : "right") : b.x > this.W / 2 ? "right" : "left";
     const tx = side === "left" ? this.goalDepth * 0.35 : this.W - this.goalDepth * 0.35;
-    const ty = this.groundY - this.goalH * rand(0.25, force ? 0.65 : 1.05);
+    const ty = this.goalTop + this.goalH * rand(0.25, force ? 0.72 : 0.9);
     this.launchTo(tx, ty, rand(0.95, 1.35));
     this.restTime = 0;
   }
@@ -526,7 +532,7 @@ export class PitchEngine {
       for (let i = 0; i < NET_COLS; i++) {
         if (this.isFixed(i, j)) continue;
         const nx = (i / (NET_COLS - 1)) * this.goalDepth;
-        const ny = this.crossY + (j / (NET_ROWS - 1)) * this.goalH;
+        const ny = this.goalTop + (j / (NET_ROWS - 1)) * this.goalH;
         const d = Math.hypot(nx - lx, ny - ly);
         const f = Math.max(0, 1 - d / (this.goalH * 0.45));
         const k = (i + j * NET_COLS) | 0;
@@ -540,7 +546,7 @@ export class PitchEngine {
     const net = this.nets[side];
     const b = this.ball;
     const blx = side === "left" ? b.x : this.W - b.x;
-    const near = blx < this.goalDepth + b.r && b.y > this.crossY - b.r;
+    const near = blx < this.goalDepth + b.r && b.y > this.goalTop - b.r && b.y < this.goalBottom + b.r;
     const K = 70;
     const C = 1400;
     const D = 5.5;
@@ -563,7 +569,7 @@ export class PitchEngine {
       for (let i = 0; i < NET_COLS - 1; i++) {
         const k = i + j * NET_COLS;
         const px = (i / (NET_COLS - 1)) * this.goalDepth + net.dx[k];
-        const py = this.crossY + (j / (NET_ROWS - 1)) * this.goalH + net.dy[k];
+        const py = this.goalTop + (j / (NET_ROWS - 1)) * this.goalH + net.dy[k];
         const ddx = px - blx;
         const ddy = py - b.y;
         const d = Math.hypot(ddx, ddy);
@@ -625,7 +631,7 @@ export class PitchEngine {
       const max = rand(1.6, 3);
       this.particles.push({
         x: ox + rand(-10, 10),
-        y: this.crossY + rand(0, this.goalH),
+        y: this.goalTop + rand(0, this.goalH),
         vx: dir * rand(150, this.W * 0.9),
         vy: -rand(this.H * 0.4, this.H * 1.5),
         rot: rand(0, Math.PI * 2),
@@ -720,19 +726,19 @@ export class PitchEngine {
   }
 
   private drawGoal(side: Side) {
-    const { ctx, goalDepth: D, goalH: GH, crossY: CY } = this;
+    const { ctx, goalDepth: D, goalH: GH, goalTop: GT, goalBottom: GB } = this;
     const net = this.nets[side];
     const X = (lx: number) => (side === "left" ? lx : this.W - lx);
 
     // Ağ
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "rgba(240,244,236,0.32)";
+    ctx.strokeStyle = "rgba(240,244,236,0.34)";
     ctx.beginPath();
     for (let j = 0; j < NET_ROWS; j++) {
       for (let i = 0; i < NET_COLS; i++) {
         const k = i + j * NET_COLS;
         const x = X((i / (NET_COLS - 1)) * D + net.dx[k]);
-        const y = CY + (j / (NET_ROWS - 1)) * GH + net.dy[k];
+        const y = GT + (j / (NET_ROWS - 1)) * GH + net.dy[k];
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
@@ -741,15 +747,16 @@ export class PitchEngine {
       for (let j = 0; j < NET_ROWS; j++) {
         const k = i + j * NET_COLS;
         const x = X((i / (NET_COLS - 1)) * D + net.dx[k]);
-        const y = CY + (j / (NET_ROWS - 1)) * GH + net.dy[k];
+        const y = GT + (j / (NET_ROWS - 1)) * GH + net.dy[k];
         if (j === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
     }
     ctx.stroke();
 
-    // Direkler (parlama + beyaz çekirdek)
+    // Direkler (parlama + beyaz çekirdek — üst, ön ve alt direk)
     ctx.lineCap = "round";
+    ctx.lineJoin = "round";
     for (const [w, c] of [
       [12, "rgba(255,218,106,0.18)"],
       [5, "#F0F4EC"],
@@ -757,14 +764,12 @@ export class PitchEngine {
       ctx.lineWidth = w;
       ctx.strokeStyle = c;
       ctx.beginPath();
-      ctx.moveTo(X(0), CY);
-      ctx.lineTo(X(D), CY);
-      ctx.lineTo(X(D), this.groundY);
+      ctx.moveTo(X(0), GT);
+      ctx.lineTo(X(D), GT);
+      ctx.lineTo(X(D), GB);
+      ctx.lineTo(X(0), GB);
       ctx.stroke();
     }
-    // Zemin gölgesi
-    ctx.fillStyle = "rgba(0,0,0,0.35)";
-    ctx.fillRect(Math.min(X(0), X(D)), this.groundY, D, 4);
   }
 
   private drawBall() {
