@@ -142,7 +142,7 @@ export type TrainingSlot = {
 /** ESTIMATED: Antrenman gün ve saatleri kulüpten kesin program gelene kadar tahminidir. */
 export const trainingSchedule: TrainingSlot[] = [
   { group: "5–10 Yaş Akademi", days: "Salı, Perşembe", time: "17:00–18:30", coach: "Akademi Teknik Ekibi" }, // ESTIMATED
-  { group: "U12 / U13", days: "Pazartesi, Çarşamba, Perşembe", time: "17:30–19:00", coach: "Arda Yıldırım & Akademi Ekibi" }, // ESTIMATED
+  { group: "U11 / U12 / U13", days: "Pazartesi, Çarşamba, Perşembe", time: "17:30–19:00", coach: "Alihan Uysal & Arda Yıldırım" }, // ESTIMATED
   { group: "U14 / U15", days: "Pazartesi, Salı, Perşembe", time: "18:00–19:30", coach: "Yakup Aydın" }, // ESTIMATED
   { group: "U17 / U19", days: "Salı, Çarşamba, Perşembe", time: "19:00–20:30", coach: "Yakup Aydın" }, // ESTIMATED
   { group: "A Takım", days: "Salı, Perşembe", time: "20:00–21:30", coach: "Şamil Ayyıldız" }, // ESTIMATED
@@ -198,7 +198,7 @@ export const clubFacts = [
   {
     label: "8 Aktif Kategori",
     title: "5 Yaştan A Takıma",
-    text: "5–10 Yaş Akademi, U12, U13, U14, U15, U17, U19 ve A Takım olmak üzere 8 aktif kategoride çalışmalar sürüyor.",
+    text: "5–10 Yaş Akademi, U11/U12, U13, U14, U15, U17, U19 ve A Takım olmak üzere 8 aktif kategoride çalışmalar sürüyor.",
   },
   {
     label: "Dijital Kayıt",
@@ -277,12 +277,12 @@ export const categories = [
   },
   {
     id: "u12",
-    label: "U12",
-    ages: "11–12 yaş",
+    label: "U11 / U12",
+    ages: "10–12 yaş",
     groupType: "Altyapı",
-    coach: "Akademi Teknik Ekibi",
-    coachRole: "Antrenör Ekibi",
-    summary: "Temel oyun kuralları, takım ruhu ve resmî lig heyecanının başladığı U12 grubu.",
+    coach: "Alihan Uysal",
+    coachRole: "Teknik Sorumlu",
+    summary: "Temel oyun kuralları, takım ruhu ve resmî lig heyecanının başladığı U11 / U12 grubu.",
   },
   {
     id: "akademi",
@@ -301,8 +301,9 @@ export const technicalStaff: Person[] = [
   { name: "Şamil Ayyıldız", role: "Kulüp Başkanı & A Takım Teknik Sorumlusu" },
   { name: "Yakup Aydın", role: "U14 · U15 · U17 · U19 Teknik Sorumlusu" },
   { name: "Arda Yıldırım", role: "U13 Teknik Sorumlusu" },
+  { name: "Alihan Uysal", role: "U11 · U12 Teknik Sorumlusu" },
   { name: "Süleyman Kundak", role: "Kaleci Antrenörü" },
-  { name: "Akademi Teknik Ekibi", role: "U12 & 5–10 Yaş Akademi" },
+  { name: "Akademi Teknik Ekibi", role: "5–10 Yaş Futbol Akademisi" },
 ];
 
 /* -------------------------------------------------------------------------- */
