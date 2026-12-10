@@ -4,6 +4,7 @@ import { Marquee } from "@/components/ui/Marquee";
 import { ClubIntro } from "@/sections/ClubIntro";
 import { PreRegisterBand } from "@/sections/PreRegisterBand";
 import { MatchCenter } from "@/sections/MatchCenter";
+import { StandingsSection } from "@/sections/StandingsSection";
 import { TacticalBoard } from "@/sections/TacticalBoard";
 import { NewsPreview } from "@/sections/NewsPreview";
 import { GalleryMasonry } from "@/sections/GalleryMasonry";
@@ -20,6 +21,7 @@ export default function HomePage() {
       <ClubIntro />
       <PreRegisterBand />
       <MatchCenter />
+      <StandingsSection />
       <TacticalBoard />
       <NewsPreview limit={3} />
       <GalleryMasonry limit={6} />

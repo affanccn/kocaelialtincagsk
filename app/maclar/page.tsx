@@ -7,6 +7,7 @@ import { Countdown } from "@/components/ui/Countdown";
 import { Reveal } from "@/components/ui/Reveal";
 import { PlaceholderBadge } from "@/components/ui/PlaceholderBadge";
 import { PinIcon } from "@/components/ui/Icons";
+import { StandingsSection } from "@/sections/StandingsSection";
 
 export const dynamic = "force-dynamic";
 
@@ -125,6 +126,8 @@ export default async function MatchesPage() {
               </div>
             </div>
           </div>
+
+          <StandingsSection showHeading={false} />
         </div>
       </section>
     </div>
