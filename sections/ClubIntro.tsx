@@ -35,7 +35,7 @@ export function ClubIntro() {
         </div>
 
         {/* Sayaçlar */}
-        <div className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {stats.map((s, i) => (
             <Reveal key={s.label} delay={i * 0.06} className="card flex flex-col justify-between p-5 md:p-6">
               <div className="flex items-start justify-between gap-2">

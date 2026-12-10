@@ -143,7 +143,6 @@ export const stats: Stat[] = [
   { label: "Lisanslı oyuncu", value: 120, suffix: "+", placeholder: true },
   { label: "Takım / yaş grubu", value: 6, placeholder: true },
   { label: "Sezonluk maç", value: 80, suffix: "+", placeholder: true },
-  { label: "Instagram takipçi", value: club.social.instagram.followers, note: "Aralık 2026" },
 ];
 
 export const values = [

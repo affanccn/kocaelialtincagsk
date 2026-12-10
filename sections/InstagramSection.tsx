@@ -25,18 +25,6 @@ export function InstagramSection() {
               Antrenmanlardan görüntüler, maç sonuçları ve akademi duyuruları için bizi takip et.
             </SectionHeading>
 
-            <Reveal className="flex items-center gap-6">
-              <div>
-                <p className="font-display text-4xl text-gold-light">{ig.followers}</p>
-                <p className="font-condensed text-xs uppercase tracking-[0.2em] text-chalk/60">Takipçi</p>
-              </div>
-              <span className="h-10 w-px bg-chalk/15" aria-hidden />
-              <div>
-                <p className="font-display text-4xl text-chalk">{ig.posts}</p>
-                <p className="font-condensed text-xs uppercase tracking-[0.2em] text-chalk/60">Gönderi</p>
-              </div>
-            </Reveal>
-
             <div className="mt-8">
               <a href={ig.url} target="_blank" rel="noopener noreferrer" className="btn-gold">
                 <InstagramIcon className="h-5 w-5" />@{ig.handle}
@@ -45,14 +33,29 @@ export function InstagramSection() {
           </div>
 
           <Reveal delay={0.1} className="lg:col-span-7">
-            <div className="overflow-hidden rounded-3xl border border-gold/25 bg-white shadow-[0_25px_70px_-20px_rgba(0,0,0,0.85)]">
-              <iframe
-                title={`@${ig.handle} Instagram gönderileri`}
-                src={embedUrl}
-                loading="lazy"
-                allowTransparency
-                className="h-[480px] w-full border-0 sm:h-[540px]"
-              />
+            <div className="card overflow-hidden border-gold/25 bg-pitch-950/95 p-3 shadow-[0_25px_70px_-20px_rgba(0,0,0,0.9)] sm:p-4">
+              <div className="mb-3 flex items-center justify-between px-2">
+                <span className="inline-flex items-center gap-2 font-condensed text-xs font-bold uppercase tracking-[0.22em] text-gold-light">
+                  <InstagramIcon className="h-4 w-4" />@{ig.handle}
+                </span>
+                <a
+                  href={ig.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-condensed text-xs uppercase tracking-[0.18em] text-chalk/60 hover:text-gold-light"
+                >
+                  Profili Aç ↗
+                </a>
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-chalk/10 bg-night">
+                <iframe
+                  title={`@${ig.handle} Instagram gönderileri`}
+                  src={embedUrl}
+                  loading="lazy"
+                  style={{ colorScheme: "dark" }}
+                  className="h-[460px] w-full border-0 brightness-[0.9] contrast-[1.04] sm:h-[520px]"
+                />
+              </div>
             </div>
           </Reveal>
         </div>
