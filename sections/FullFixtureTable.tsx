@@ -16,15 +16,16 @@ export function FullFixtureTable({
 
   // Filtre sekmeleri: Takip edilen tüm ligler (U-19, U-17, U-15, U-14, U-13, 2. Küme) + varsa U12 vb. ekstra kategoriler
   const filterTabs = useMemo(() => {
+    const toNorm = (s: string) => s.toLocaleUpperCase("tr-TR").replace(/[^A-Z0-9ÇĞİÖŞÜ]/g, "");
     const base = leagues.map((l) => ({
       key: l.shortLabel,
-      norm: l.shortLabel.replace(/\W/g, "").toUpperCase(),
+      norm: toNorm(l.shortLabel),
       started: l.started,
       note: l.note,
     }));
     const knownNorms = new Set(base.map((b) => b.norm));
     for (const f of fixtures) {
-      const n = f.category.replace(/\W/g, "").toUpperCase();
+      const n = toNorm(f.category);
       if (!knownNorms.has(n)) {
         knownNorms.add(n);
         base.push({ key: f.category, norm: n, started: true, note: undefined });
@@ -40,7 +41,9 @@ export function FullFixtureTable({
 
   const visibleRows = useMemo(() => {
     if (filter === "all") return fixtures;
-    return fixtures.filter((f) => f.category.replace(/\W/g, "").toUpperCase() === filter);
+    return fixtures.filter(
+      (f) => f.category.toLocaleUpperCase("tr-TR").replace(/[^A-Z0-9ÇĞİÖŞÜ]/g, "") === filter,
+    );
   }, [fixtures, filter]);
 
   return (
@@ -77,9 +80,9 @@ export function FullFixtureTable({
       </div>
 
       {/* Aşağı kaydırılabilir tablo */}
-      <div className="max-h-[430px] flex-1 overflow-y-auto">
+      <div className="max-h-[420px] min-h-0 flex-1 overflow-y-auto lg:max-h-none">
         {visibleRows.length === 0 ? (
-          <div className="flex min-h-[240px] flex-col items-center justify-center p-6 text-center">
+          <div className="flex h-full min-h-[240px] flex-col items-center justify-center p-6 text-center">
             <p className="font-display text-2xl uppercase text-gold-light">
               {activeLeagueInfo?.key ?? "Fikstür"}
             </p>
@@ -92,9 +95,9 @@ export function FullFixtureTable({
           <table className="w-full border-collapse text-left text-xs">
             <thead className="sticky top-0 z-10 border-b border-chalk/10 bg-night/95 font-condensed text-[11px] uppercase tracking-[0.16em] text-gold backdrop-blur-sm">
               <tr>
-                <th className="px-3 py-2.5">Hafta</th>
+                <th className="px-2.5 py-2.5">Hafta / Tarih</th>
                 <th className="px-2 py-2.5 text-right">Ev Sahibi</th>
-                <th className="px-2 py-2.5 text-center">Skor</th>
+                <th className="px-1.5 py-2.5 text-center">Skor</th>
                 <th className="px-2 py-2.5">Deplasman</th>
               </tr>
             </thead>
@@ -110,21 +113,24 @@ export function FullFixtureTable({
                       row.isCurrentWeek && "bg-gold/[0.07]",
                     )}
                   >
-                    <td className="whitespace-nowrap px-3 py-2.5">
+                    <td className="whitespace-nowrap px-2.5 py-2.5 align-middle">
                       <span className="block font-condensed text-[11px] font-bold uppercase tracking-wider text-gold-light">
                         {row.category}
                       </span>
-                      <span className="text-[11px] text-chalk/55">{row.weekLabel}</span>
+                      <span className="block text-[11px] font-medium text-chalk/75">{row.weekLabel}</span>
+                      {row.dateText && (
+                        <span className="mt-0.5 block text-[10px] text-chalk/50">{row.dateText}</span>
+                      )}
                     </td>
                     <td
                       className={cn(
-                        "px-2 py-2.5 text-right",
+                        "px-2 py-2.5 text-right align-middle",
                         homeIsUs ? "font-bold text-gold-light" : "text-chalk/85",
                       )}
                     >
                       {row.home}
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-center">
+                    <td className="whitespace-nowrap px-1.5 py-2.5 text-center align-middle">
                       {row.score ? (
                         <span className="inline-block rounded-md border border-gold/35 bg-night px-2 py-0.5 font-display text-sm tabular-nums text-gold-light">
                           {row.score.home} – {row.score.away}
@@ -137,7 +143,7 @@ export function FullFixtureTable({
                     </td>
                     <td
                       className={cn(
-                        "px-2 py-2.5",
+                        "px-2 py-2.5 align-middle",
                         awayIsUs ? "font-bold text-gold-light" : "text-chalk/85",
                       )}
                     >

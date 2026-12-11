@@ -231,6 +231,7 @@ export type KaskfSeasonFixture = {
   competition: string;
   week: number;
   weekLabel: string;
+  upcomingWeek: number;
   isCurrentWeek: boolean;
   home: string;
   away: string;
@@ -246,12 +247,22 @@ export type LeagueFixtureSummary = {
   note?: string;
 };
 
+function tableHasAnyScore(html: string): boolean {
+  const tableMatch = html.match(/<table[^>]*class="[^"]*fixtures[^"]*"[^>]*>([\s\S]*?)<\/table>/i);
+  if (!tableMatch) return false;
+  const scores = Array.from(tableMatch[1].matchAll(/<td[^>]*class="[^"]*score[^"]*"[^>]*>([\s\S]*?)<\/td>/gi)).map(
+    (m) => decodeHtml(m[1]),
+  );
+  return scores.some((s) => /^\d+$/.test(s));
+}
+
 function parseWeekFixtures(
   html: string,
   cfg: TrackedLeagueEntry,
   resolvedLabel: string,
   weekNum: number,
   activeWeek: number,
+  upcomingWeek: number,
 ): KaskfSeasonFixture[] {
   const tableMatch = html.match(/<table[^>]*class="[^"]*fixtures[^"]*"[^>]*>([\s\S]*?)<\/table>/i);
   if (!tableMatch) return [];
@@ -288,6 +299,7 @@ function parseWeekFixtures(
       competition: resolvedLabel,
       week: weekNum,
       weekLabel: `${weekNum}. Hafta`,
+      upcomingWeek,
       isCurrentWeek: weekNum === activeWeek,
       home: TEAM_PATTERN.test(rawHome) ? "Altınçağ SK" : rawHome,
       away: TEAM_PATTERN.test(rawAway) ? "Altınçağ SK" : rawAway,
@@ -343,6 +355,8 @@ export async function getFullSeasonKaskfFixtures(): Promise<{
         const initialHtml = await initialRes.text();
         const activeWeekM = initialHtml.match(/hafta=(\d+)"[^>]*class="active"/i);
         const activeWeek = activeWeekM ? Number(activeWeekM[1]) : 1;
+        const activeWeekHasScores = tableHasAnyScore(initialHtml);
+        const upcomingWeek = activeWeekHasScores ? activeWeek + 1 : activeWeek;
         const weekNums = Array.from(
           new Set(Array.from(initialHtml.matchAll(/hafta=(\d+)/gi)).map((m) => Number(m[1]))),
         ).sort((a, b) => a - b);
@@ -350,14 +364,14 @@ export async function getFullSeasonKaskfFixtures(): Promise<{
         if (weekNums.length === 0) {
           return {
             summary: { id: cfg.id, shortLabel: cfg.shortLabel, label: resolved.label, started: true },
-            fixtures: parseWeekFixtures(initialHtml, cfg, resolved.label, 1, 1),
+            fixtures: parseWeekFixtures(initialHtml, cfg, resolved.label, 1, 1, activeWeekHasScores ? 2 : 1),
           };
         }
 
         const weekResults = await Promise.all(
           weekNums.map(async (w) => {
             if (w === activeWeek) {
-              return parseWeekFixtures(initialHtml, cfg, resolved.label, w, activeWeek);
+              return parseWeekFixtures(initialHtml, cfg, resolved.label, w, activeWeek, upcomingWeek);
             }
             try {
               const r = await fetch(`${leagueUrl}&hafta=${w}`, {
@@ -365,7 +379,7 @@ export async function getFullSeasonKaskfFixtures(): Promise<{
                 headers: { "User-Agent": "Mozilla/5.0 (compatible; AltincagSK/1.0)" },
               });
               if (!r.ok) return [];
-              return parseWeekFixtures(await r.text(), cfg, resolved.label, w, activeWeek);
+              return parseWeekFixtures(await r.text(), cfg, resolved.label, w, activeWeek, upcomingWeek);
             } catch {
               return [];
             }

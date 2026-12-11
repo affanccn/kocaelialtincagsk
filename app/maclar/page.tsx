@@ -83,33 +83,37 @@ export default async function MatchesPage() {
             </Reveal>
           )}
 
-          {/* 3 Sütun: Sol (Yaklaşan 2 Maç) · Orta (Son 2 Sonuç) · Sağ (Kaydırılabilir Tüm Fikstür Tablosu) */}
-          <div className="grid items-start gap-6 lg:grid-cols-12">
+          {/* 3 Eşit Sütun: Sol (Yaklaşan 2 Maç) · Orta (Son 2 Sonuç) · Sağ (Kaydırılabilir Tüm Fikstür Tablosu) */}
+          <div className="grid gap-6 lg:grid-cols-3 lg:items-stretch">
             {/* Sol: Yaklaşan En Yakın 2 Maç */}
-            <div className="lg:col-span-3">
-              <h2 className="mb-4 text-3xl sm:text-4xl">YAKLAŞAN MAÇLAR</h2>
+            <div className="flex min-w-0 flex-col">
+              <h2 className="mb-4 text-3xl xl:text-4xl">YAKLAŞAN MAÇLAR</h2>
               {nextTwo.length === 0 ? (
-                <div className="card p-6 text-sm text-chalk/60">Yaklaşan maç programı bekleniyor.</div>
+                <div className="card flex flex-1 items-center p-6 text-sm text-chalk/60 lg:min-h-[380px]">
+                  Yaklaşan maç programı bekleniyor.
+                </div>
               ) : (
-                <div className="space-y-4">
+                <div className="flex flex-1 flex-col gap-4 lg:min-h-[380px]">
                   {nextTwo.map((m) => (
-                    <Reveal key={m.id} className="card p-5">
+                    <Reveal key={m.id} className="card flex flex-1 flex-col justify-between p-5">
                       <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-chalk/60">
                         <span className="font-condensed font-bold uppercase tracking-widest text-gold-light">
                           {m.competition}
                         </span>
                         <span>
-                          {m.weekLabel ? m.weekLabel : `${formatDate(m.date)} · ${formatTime(m.date)}`}
+                          {m.weekLabel
+                            ? `${m.weekLabel} · ${formatDate(m.date)}`
+                            : `${formatDate(m.date)} · ${formatTime(m.date)}`}
                         </span>
                       </div>
-                      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+                      <div className="my-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
                         <span className="break-words font-display text-lg leading-tight sm:text-xl">{m.home}</span>
                         <span className="font-condensed text-xs uppercase tracking-widest text-gold/70">vs</span>
                         <span className="break-words text-right font-display text-lg leading-tight sm:text-xl">
                           {m.away}
                         </span>
                       </div>
-                      <p className="mt-2.5 text-xs text-chalk/55">{m.venue}</p>
+                      <p className="text-xs text-chalk/55">{m.venue}</p>
                     </Reveal>
                   ))}
                 </div>
@@ -117,21 +121,25 @@ export default async function MatchesPage() {
             </div>
 
             {/* Orta: En Son Oynanan 2 Maçın Sonuçları */}
-            <div className="lg:col-span-4">
-              <h2 className="mb-4 text-3xl sm:text-4xl">SON SONUÇLAR</h2>
+            <div className="flex min-w-0 flex-col">
+              <h2 className="mb-4 text-3xl xl:text-4xl">SON SONUÇLAR</h2>
               {lastTwo.length === 0 ? (
-                <div className="card p-6 text-sm text-chalk/60">Henüz tamamlanan maç sonucu bulunmuyor.</div>
+                <div className="card flex flex-1 items-center p-6 text-sm text-chalk/60 lg:min-h-[380px]">
+                  Henüz tamamlanan maç sonucu bulunmuyor.
+                </div>
               ) : (
-                <div className="space-y-4">
+                <div className="flex flex-1 flex-col gap-4 lg:min-h-[380px]">
                   {lastTwo.map((m) => (
-                    <Reveal key={m.id} className="card p-5">
+                    <Reveal key={m.id} className="card flex flex-1 flex-col justify-between p-5">
                       <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-chalk/60">
                         <span className="font-condensed font-bold uppercase tracking-widest text-chalk/80">
                           {m.competition}
                         </span>
-                        <span>{m.weekLabel || formatDate(m.date)}</span>
+                        <span>
+                          {m.weekLabel ? `${m.weekLabel} · ${formatDate(m.date)}` : formatDate(m.date)}
+                        </span>
                       </div>
-                      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+                      <div className="my-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
                         <span className="break-words font-display text-lg leading-tight sm:text-xl">{m.home}</span>
                         <span className="rounded-lg border border-gold/35 bg-night/85 px-2.5 py-1 font-display text-xl tabular-nums text-gold-light">
                           {m.score ? `${m.score.home} – ${m.score.away}` : "—"}
@@ -140,7 +148,7 @@ export default async function MatchesPage() {
                           {m.away}
                         </span>
                       </div>
-                      <p className="mt-2.5 text-xs text-chalk/55">{m.venue}</p>
+                      <p className="text-xs text-chalk/55">{m.venue}</p>
                     </Reveal>
                   ))}
                 </div>
@@ -148,9 +156,13 @@ export default async function MatchesPage() {
             </div>
 
             {/* Sağ: Aşağı Kaydırılabilir Tüm Sezon Fikstür Tablosu */}
-            <div className="lg:col-span-5">
-              <h2 className="mb-4 text-3xl sm:text-4xl">TÜM FİKSTÜR</h2>
-              <FullFixtureTable fixtures={fullFixtures} leagues={leagues} />
+            <div className="flex min-w-0 flex-col">
+              <h2 className="mb-4 text-3xl xl:text-4xl">TÜM FİKSTÜR</h2>
+              <div className="relative flex-1 lg:min-h-[380px]">
+                <div className="h-full lg:absolute lg:inset-0">
+                  <FullFixtureTable fixtures={fullFixtures} leagues={leagues} />
+                </div>
+              </div>
             </div>
           </div>
 
