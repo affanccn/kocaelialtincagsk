@@ -14,11 +14,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: route === "/" || route === "/on-kayit" ? ("weekly" as const) : ("monthly" as const),
       priority: route === "/" ? 1 : route === "/on-kayit" ? 0.95 : 0.8,
     })),
-    ...allNews.map((item) => ({
-      url: absoluteUrl(`/haberler/${item.slug}`),
-      lastModified: new Date(item.date),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    })),
+    ...allNews.map((item) => {
+      const d = new Date(item.date);
+      return {
+        url: absoluteUrl(`/haberler/${item.slug}`),
+        lastModified: Number.isNaN(d.getTime()) ? now : d,
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+      };
+    }),
   ];
 }

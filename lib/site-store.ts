@@ -1,7 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
-import { del, list, put } from "@vercel/blob";
+import { del, list } from "@vercel/blob";
+import { readBlobJson, writeBlobJson } from "./blob-json";
 import { getStorageMode } from "./gallery-store";
 import { defaultSiteContent, mergeSiteContent, type SiteContent } from "./site-content";
 
@@ -11,16 +12,7 @@ const LOCAL_SITE_PATH = path.join(process.cwd(), "content", "site-overrides.json
 export async function readRawSiteOverrides(): Promise<Partial<SiteContent> | null> {
   const mode = getStorageMode();
   if (mode === "blob") {
-    try {
-      const { blobs } = await list({ prefix: SITE_BLOB_PATH, limit: 1 });
-      const meta = blobs.find((b) => b.pathname === SITE_BLOB_PATH) ?? blobs[0];
-      if (!meta) return null;
-      const res = await fetch(meta.url, { cache: "no-store" });
-      if (!res.ok) return null;
-      return (await res.json()) as Partial<SiteContent>;
-    } catch {
-      return null;
-    }
+    return readBlobJson<Partial<SiteContent>>(SITE_BLOB_PATH);
   }
   if (mode === "local") {
     try {
@@ -46,18 +38,12 @@ export async function saveSiteContent(nextContent: Partial<SiteContent>): Promis
   }
 
   const merged = mergeSiteContent(nextContent);
-  const serialized = JSON.stringify(merged, null, 2);
 
   if (mode === "blob") {
-    await put(SITE_BLOB_PATH, serialized, {
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json",
-    });
+    await writeBlobJson(SITE_BLOB_PATH, merged);
   } else {
     await fs.mkdir(path.dirname(LOCAL_SITE_PATH), { recursive: true });
-    await fs.writeFile(LOCAL_SITE_PATH, serialized, "utf8");
+    await fs.writeFile(LOCAL_SITE_PATH, JSON.stringify(merged, null, 2), "utf8");
   }
 
   return merged;

@@ -2,9 +2,16 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 
 const COOKIE_NAME = "altincag_panel";
+const SESSION_MAX_AGE_S = 60 * 60 * 24 * 14; // 14 gün
+const DEFAULT_PASSWORD = "altincag2026";
 
 function getSecret() {
-  return process.env.ADMIN_PASSWORD?.trim() || "altincag2026";
+  return process.env.ADMIN_PASSWORD?.trim() || DEFAULT_PASSWORD;
+}
+
+/** Vercel'de ADMIN_PASSWORD tanımlanmadıysa panel herkesin bildiği varsayılan şifreyle açılır. */
+export function isUsingDefaultPassword() {
+  return !process.env.ADMIN_PASSWORD?.trim();
 }
 
 function sign(payload: string) {
@@ -33,7 +40,12 @@ export function isAdminAuthenticated() {
   const expected = sign(payload);
   const a = Buffer.from(sig);
   const b = Buffer.from(expected);
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+
+  // Oturum süresi dolduysa (çerez kopyalanmış olsa bile) reddet
+  const issuedAt = Number(payload.split(":")[1]);
+  if (!Number.isFinite(issuedAt)) return false;
+  return Date.now() - issuedAt < SESSION_MAX_AGE_S * 1000;
 }
 
 export function setAdminCookie() {
@@ -42,7 +54,7 @@ export function setAdminCookie() {
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * 14, // 14 gün
+    maxAge: SESSION_MAX_AGE_S,
   });
 }
 

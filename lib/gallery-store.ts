@@ -1,8 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
-import { del, list, put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import { gallery as staticGallery } from "@/content/site";
+import { readBlobJson, writeBlobJson } from "./blob-json";
 
 export type UploadedGalleryItem = {
   id: string;
@@ -30,16 +31,7 @@ export function getStorageMode(): StorageMode {
 async function readJson<T>(blobPath: string, localPath: string): Promise<T | null> {
   const mode = getStorageMode();
   if (mode === "blob") {
-    try {
-      const { blobs } = await list({ prefix: blobPath, limit: 1 });
-      const meta = blobs.find((b) => b.pathname === blobPath) ?? blobs[0];
-      if (!meta) return null;
-      const res = await fetch(meta.url, { cache: "no-store" });
-      if (!res.ok) return null;
-      return (await res.json()) as T;
-    } catch {
-      return null;
-    }
+    return readBlobJson<T>(blobPath);
   }
   if (mode === "local") {
     try {
@@ -55,12 +47,7 @@ async function readJson<T>(blobPath: string, localPath: string): Promise<T | nul
 async function saveMeta(items: UploadedGalleryItem[]) {
   const mode = getStorageMode();
   if (mode === "blob") {
-    await put(ALL_BLOB_PATH, JSON.stringify(items, null, 2), {
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json",
-    });
+    await writeBlobJson(ALL_BLOB_PATH, items);
     return;
   }
   if (mode === "local") {
