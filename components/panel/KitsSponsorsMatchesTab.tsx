@@ -204,6 +204,65 @@ export function KitsSponsorsMatchesTab({
           </div>
         </div>
 
+        {/* Sponsor yokken sarı bantta dönecek yazılar */}
+        <div className="space-y-2.5 rounded-xl border border-chalk/10 bg-night/55 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className={labelCls}>Sponsor Yokken Dönen Bant Yazıları</span>
+            <button
+              type="button"
+              onClick={() =>
+                onChange((prev) => ({
+                  ...prev,
+                  sponsorsSection: {
+                    ...prev.sponsorsSection,
+                    marqueeTexts: [...(prev.sponsorsSection.marqueeTexts ?? []), "Sponsorlarımız Burada Yer Alacak"],
+                  },
+                }))
+              }
+              className="text-xs font-bold uppercase tracking-wider text-gold hover:text-gold-light"
+            >
+              + Yazı Ekle
+            </button>
+          </div>
+          {(site.sponsorsSection.marqueeTexts ?? []).map((txt, idx) => (
+            <div key={idx} className="flex items-center gap-2">
+              <input
+                type="text"
+                value={txt}
+                onChange={(e) =>
+                  onChange((prev) => {
+                    const next = [...(prev.sponsorsSection.marqueeTexts ?? [])];
+                    next[idx] = e.target.value;
+                    return {
+                      ...prev,
+                      sponsorsSection: { ...prev.sponsorsSection, marqueeTexts: next },
+                    };
+                  })
+                }
+                className={`${inputCls} mt-0`}
+              />
+              {(site.sponsorsSection.marqueeTexts?.length ?? 0) > 1 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChange((prev) => ({
+                      ...prev,
+                      sponsorsSection: {
+                        ...prev.sponsorsSection,
+                        marqueeTexts: prev.sponsorsSection.marqueeTexts.filter((_, i) => i !== idx),
+                      },
+                    }))
+                  }
+                  aria-label="Sil"
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-red-400/30 text-red-300"
+                >
+                  <CloseIcon className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+
         {site.sponsorsSection.items.length > 0 && (
           <div className="space-y-4">
             {site.sponsorsSection.items.map((sp, idx) => (

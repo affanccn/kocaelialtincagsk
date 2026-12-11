@@ -144,6 +144,7 @@ export type SiteContent = {
     emptyTitleWhite: string;
     emptyTitleGold: string;
     ctaLabel: string;
+    marqueeTexts: string[];
     items: SponsorEntry[];
   };
   preRegisterSteps: Array<{ title: string; text: string }>;
@@ -216,14 +217,38 @@ export const defaultSiteContent: SiteContent = {
     emptyTitleWhite: "Sponsorlarımız",
     emptyTitleGold: "Yakında",
     ctaLabel: "Sponsor olmak için bize ulaşın",
+    marqueeTexts: [
+      "Sponsorlarımız Burada Yer Alacak",
+      "Kulübümüze Destek Olun",
+      "Gebze Gençliğinin Yanında Olun",
+      "Sponsorluk İçin Bize Ulaşın",
+    ],
     items: [],
   },
   preRegisterSteps: preRegisterSteps.map((s) => ({ ...s })),
   preRegisterFaq: preRegisterFaq.map((f) => ({ ...f })),
   trackedLeagues: [
-    { id: "u17", shortLabel: "U-17", label: "U-17 · 7. Grup", kategoriId: 7, ligId: 7517 },
-    { id: "u14", shortLabel: "U-14", label: "U-14 · 13. Grup", kategoriId: 9, ligId: 7510 },
     { id: "u19", shortLabel: "U-19", label: "U-19 Ligi · 6. Grup", kategoriId: 31, ligId: 7543 },
+    { id: "u17", shortLabel: "U-17", label: "U-17 · 7. Grup", kategoriId: 7, ligId: 7517 },
+    {
+      id: "u15",
+      shortLabel: "U-15",
+      label: "U-15 Ligi",
+      kategoriId: 8,
+      ligId: null,
+      upcomingNote:
+        "U-15 Ligi sezonu henüz başlamadı. Lig KASKF tarafından açıklandığında puan durumu ve fikstür burada otomatik olarak yayınlanacaktır.",
+    },
+    { id: "u14", shortLabel: "U-14", label: "U-14 · 13. Grup", kategoriId: 9, ligId: 7510 },
+    {
+      id: "u13",
+      shortLabel: "U-13",
+      label: "U-13 Ligi",
+      kategoriId: 10,
+      ligId: null,
+      upcomingNote:
+        "U-13 Ligi sezonu henüz başlamadı. Lig KASKF tarafından açıklandığında puan durumu ve fikstür burada otomatik olarak yayınlanacaktır.",
+    },
     {
       id: "ikinci-kume",
       shortLabel: "2. Küme",
@@ -231,7 +256,7 @@ export const defaultSiteContent: SiteContent = {
       kategoriId: 3,
       ligId: null,
       upcomingNote:
-        "2. Küme sezonu henüz başlamadı. Lig KASKF tarafından açıklandığında puan durumu burada otomatik olarak yayınlanacaktır.",
+        "2. Küme sezonu henüz başlamadı. Lig KASKF tarafından açıklandığında puan durumu ve fikstür burada otomatik olarak yayınlanacaktır.",
     },
   ],
   customMatches: [],
@@ -284,14 +309,22 @@ export function mergeSiteContent(partial?: Partial<SiteContent> | null): SiteCon
     sponsorsSection: {
       ...d.sponsorsSection,
       ...(partial.sponsorsSection ?? {}),
+      marqueeTexts:
+        Array.isArray(partial.sponsorsSection?.marqueeTexts) && partial.sponsorsSection.marqueeTexts.length > 0
+          ? partial.sponsorsSection.marqueeTexts
+          : d.sponsorsSection.marqueeTexts,
       items: Array.isArray(partial.sponsorsSection?.items) ? partial.sponsorsSection.items : d.sponsorsSection.items,
     },
     preRegisterSteps: Array.isArray(partial.preRegisterSteps) ? partial.preRegisterSteps : d.preRegisterSteps,
     preRegisterFaq: Array.isArray(partial.preRegisterFaq) ? partial.preRegisterFaq : d.preRegisterFaq,
-    trackedLeagues:
-      Array.isArray(partial.trackedLeagues) && partial.trackedLeagues.length > 0
-        ? partial.trackedLeagues
-        : d.trackedLeagues,
+    trackedLeagues: (() => {
+      if (!Array.isArray(partial.trackedLeagues) || partial.trackedLeagues.length === 0) {
+        return d.trackedLeagues;
+      }
+      const existingIds = new Set(partial.trackedLeagues.map((l) => l.id));
+      const missingDefaults = d.trackedLeagues.filter((dl) => !existingIds.has(dl.id));
+      return [...partial.trackedLeagues, ...missingDefaults];
+    })(),
     customMatches: Array.isArray(partial.customMatches) ? partial.customMatches : d.customMatches,
   };
 }

@@ -4,7 +4,7 @@ import type { Match } from "@/content/site";
 const KASKF_URL = "https://www.kaskf.org/HaftalikProgram";
 const KASKF_DOWNLOAD_URL = "https://www.kaskf.org/HaftalikProgram/FileManager1PartialDownload";
 
-const TEAM_PATTERN = /ALTIN[CÇ]A[GĞ]/i;
+const TEAM_PATTERN = /ALT[Iİıi]N[CÇcç]A[GĞgğ]/i;
 
 /** "KOCAELİ ALTINÇAĞ EĞİTİM SPOR" -> "Kocaeli Altınçağ Eğitim Spor" */
 function toTurkishTitleCase(raw: string): string {

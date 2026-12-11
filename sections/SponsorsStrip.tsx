@@ -1,88 +1,110 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getSiteContent } from "@/lib/site-store";
+import { BallIcon } from "@/components/ui/BallIcon";
 import { WhatsappIcon } from "@/components/ui/Icons";
 
-/** Sponsor alanı: sponsor eklenmişse sponsor kartlarını, yoksa şık yakında şeridini gösterir. */
+/**
+ * Sponsor alanı: Yukarıdaki altın bant gibi sonsuz kayan şerit (marquee).
+ * - Sponsor eklenmemişse: panelden düzenlenebilen "Sponsorlarımız Burada Yer Alacak..." metinleri döner.
+ * - Panelden sponsor eklendiğinde: eklenen sponsorların logoları ve adları dönmeye başlar.
+ */
 export async function SponsorsStrip() {
   const { club, sponsorsSection } = await getSiteContent();
   const hasSponsors = sponsorsSection.items.length > 0;
 
-  return (
-    <section aria-label="Sponsorlar" className="border-y border-chalk/10 bg-pitch-950/80 py-12">
-      <div className="container">
-        {hasSponsors ? (
-          <div className="space-y-8">
-            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <p className="eyebrow">{sponsorsSection.emptyEyebrow}</p>
-                <h2 className="mt-1 text-4xl uppercase text-chalk sm:text-5xl">
-                  KULÜP <span className="text-gold-gradient">SPONSORLARIMIZ</span>
-                </h2>
-              </div>
-              <a
-                href={club.social.whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-ghost px-5 py-2.5 text-sm"
-              >
-                <WhatsappIcon className="h-4 w-4 text-gold" />
-                {sponsorsSection.ctaLabel}
-              </a>
-            </div>
+  // Marquee'nin kesintisiz dönmesi için az sayıda eleman varsa çoğalt
+  const sponsorItems = hasSponsors
+    ? Array.from({ length: Math.max(1, Math.ceil(6 / sponsorsSection.items.length)) }, () => sponsorsSection.items).flat()
+    : [];
 
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {sponsorsSection.items.map((sp) => {
-                const inner = (
-                  <div className="card flex h-32 flex-col items-center justify-center gap-2 p-5 text-center transition-colors hover:border-gold/50">
-                    {sp.logo ? (
-                      <div className="relative h-14 w-full max-w-[160px]">
-                        <Image src={sp.logo} alt={sp.name} fill sizes="160px" className="object-contain" />
-                      </div>
-                    ) : (
-                      <span className="font-display text-2xl uppercase text-chalk">{sp.name}</span>
-                    )}
-                    {sp.logo && <span className="text-xs text-chalk/65">{sp.name}</span>}
-                  </div>
-                );
-                return sp.url ? (
-                  <a key={sp.id} href={sp.url} target="_blank" rel="noopener noreferrer">
-                    {inner}
+  const textItems = !hasSponsors
+    ? (sponsorsSection.marqueeTexts?.length
+        ? sponsorsSection.marqueeTexts
+        : ["Sponsorlarımız Burada Yer Alacak", "Kulübümüze Destek Olun", "Sponsorluk İçin Bize Ulaşın"])
+    : [];
+
+  const renderRow = (hidden: boolean) => (
+    <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
+      {hasSponsors
+        ? sponsorItems.map((sp, i) => {
+            const content = (
+              <span className="inline-flex items-center gap-4 px-7">
+                {sp.logo && (
+                  <span className="relative inline-block h-10 w-24 shrink-0 rounded-lg bg-white/90 p-1.5 shadow-sm md:h-12 md:w-28">
+                    <Image src={sp.logo} alt={sp.name} fill sizes="112px" className="object-contain p-1" />
+                  </span>
+                )}
+                <span className="whitespace-nowrap font-display text-3xl uppercase text-night md:text-5xl">
+                  {sp.name}
+                </span>
+              </span>
+            );
+            return (
+              <li key={`${sp.id}-${i}`} className="flex items-center">
+                {sp.url ? (
+                  <a
+                    href={sp.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={hidden ? -1 : undefined}
+                    className="transition-opacity hover:opacity-80"
+                  >
+                    {content}
                   </a>
                 ) : (
-                  <div key={sp.id}>{inner}</div>
-                );
-              })}
-            </div>
-          </div>
-        ) : (
-          <div className="card flex flex-col items-center justify-between gap-5 px-6 py-7 text-center sm:flex-row sm:px-8 sm:text-left">
-            <div>
-              <p className="eyebrow">{sponsorsSection.emptyEyebrow}</p>
-              <p className="mt-1 font-display text-3xl uppercase text-chalk sm:text-4xl">
-                {sponsorsSection.emptyTitleWhite}{" "}
-                <span className="text-gold-gradient">{sponsorsSection.emptyTitleGold}</span>
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <a
-                href={club.social.whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-ghost px-5 py-2.5 text-sm"
-              >
-                <WhatsappIcon className="h-4 w-4 text-gold" />
-                {sponsorsSection.ctaLabel}
-              </a>
-              <Link
-                href="/iletisim"
-                className="font-condensed text-xs font-bold uppercase tracking-[0.2em] text-gold hover:underline"
-              >
-                İletişim →
-              </Link>
-            </div>
-          </div>
-        )}
+                  content
+                )}
+                <BallIcon className="h-7 w-7 shrink-0 md:h-9 md:w-9" />
+              </li>
+            );
+          })
+        : textItems.map((txt, i) => (
+            <li key={`${txt}-${i}`} className="flex items-center">
+              <span className="whitespace-nowrap px-6 font-display text-3xl uppercase text-night md:text-5xl">
+                {txt}
+              </span>
+              <BallIcon className="h-7 w-7 shrink-0 md:h-9 md:w-9" />
+            </li>
+          ))}
+    </ul>
+  );
+
+  return (
+    <section aria-label="Sponsorlar" className="border-y border-gold/30 bg-pitch-950">
+      {/* Yukarıdaki sarı/altın bant gibi dönen şerit */}
+      <div className="relative flex overflow-hidden bg-gold py-4 md:py-5">
+        <div
+          className="flex w-max animate-marquee motion-reduce:animate-none"
+          style={{ ["--marquee-duration" as string]: "30s" }}
+        >
+          {renderRow(false)}
+          {renderRow(true)}
+        </div>
+      </div>
+
+      {/* Alt bilgi ve sponsorluk başvuru bağlantısı */}
+      <div className="container flex flex-wrap items-center justify-between gap-3 py-3.5 text-xs">
+        <span className="font-condensed font-semibold uppercase tracking-[0.22em] text-gold-light">
+          {sponsorsSection.emptyEyebrow}
+        </span>
+        <div className="flex flex-wrap items-center gap-4">
+          <a
+            href={club.social.whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 font-condensed font-bold uppercase tracking-[0.18em] text-chalk hover:text-gold-light"
+          >
+            <WhatsappIcon className="h-4 w-4 text-gold" />
+            {sponsorsSection.ctaLabel}
+          </a>
+          <Link
+            href="/iletisim"
+            className="font-condensed font-bold uppercase tracking-[0.18em] text-gold hover:underline"
+          >
+            İletişim →
+          </Link>
+        </div>
       </div>
     </section>
   );
