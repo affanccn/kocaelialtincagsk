@@ -22,9 +22,13 @@ next-env.d.ts
 # local panel uploads
 /public/galeri/uploads/
 /public/haberler/uploads/
+/public/uploads/
 /content/gallery-uploads.json
+/content/gallery-all.json
 /content/news-uploads.json
+/content/news-all.json
 /content/matches-uploads.json
+/content/site-overrides.json
 
 # misc
 .DS_Store

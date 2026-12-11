@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic";
-import { marqueeItems } from "@/content/site";
+import { getSiteContent } from "@/lib/site-store";
 import { Hero } from "@/components/hero/Hero";
 import { Marquee } from "@/components/ui/Marquee";
 import { ClubIntro } from "@/sections/ClubIntro";
@@ -15,9 +15,10 @@ import { ContactStrip } from "@/sections/ContactStrip";
 const TacticalBoard = dynamic(() => import("@/sections/TacticalBoard").then((m) => m.TacticalBoard));
 const GalleryMasonry = dynamic(() => import("@/sections/GalleryMasonry").then((m) => m.GalleryMasonry));
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { marqueeItems } = await getSiteContent();
   return (
     <>
       <Hero />

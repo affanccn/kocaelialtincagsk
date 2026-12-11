@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { club } from "@/content/site";
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { Logo } from "@/components/ui/Logo";
 import { InstagramIcon } from "@/components/ui/Icons";
 
@@ -10,6 +10,7 @@ import { InstagramIcon } from "@/components/ui/Icons";
  * oluşursa kulüp yedek kartını gösterir.
  */
 export function InstagramEmbed() {
+  const { club } = useSiteContent();
   const ig = club.social.instagram;
   const embedUrl = `https://www.instagram.com/${ig.handle}/embed/`;
   const [failed, setFailed] = useState(false);

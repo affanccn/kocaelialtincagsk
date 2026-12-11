@@ -1,9 +1,10 @@
-import { club, trainingSchedule, trainingScheduleNote } from "@/content/site";
+import { getSiteContent } from "@/lib/site-store";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PreRegisterButton } from "@/components/ui/PreRegisterButton";
 import { PinIcon } from "@/components/ui/Icons";
 
-export function TrainingSchedule() {
+export async function TrainingSchedule() {
+  const { club, trainingSchedule, trainingScheduleNote } = await getSiteContent();
   return (
     <section aria-labelledby="antrenman-programi" className="section border-t border-chalk/10">
       <div className="container">

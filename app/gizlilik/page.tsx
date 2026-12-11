@@ -1,16 +1,18 @@
 import Link from "next/link";
-import { club, PRE_REGISTER_URL } from "@/content/site";
+import { club as defaultClub } from "@/content/site";
+import { getSiteContent } from "@/lib/site-store";
 import { buildMetadata } from "@/lib/seo";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata = buildMetadata({
   title: "Gizlilik Politikası",
-  description: `${club.name} web sitesi gizlilik, çerezler, ön kayıt yönlendirmesi ve sporcu fotoğrafları bilgilendirmesi.`,
+  description: `${defaultClub.name} web sitesi gizlilik, çerezler, ön kayıt yönlendirmesi ve sporcu fotoğrafları bilgilendirmesi.`,
   path: "/gizlilik",
 });
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { club, preRegisterUrl } = await getSiteContent();
   const phone = club.contact.phones[0];
 
   return (
@@ -36,7 +38,7 @@ export default function PrivacyPage() {
               <p className="mt-3 leading-relaxed text-chalk/80">
                 Bu web sitesi üzerinden doğrudan kişisel veri veya ön kayıt bilgisi toplanmaz ve saklanmaz.
                 Sitedeki &ldquo;Ön Kayıt&rdquo; butonları sizi yeni bir sekmede kulübümüzün kullandığı{" "}
-                <a href={PRE_REGISTER_URL} target="_blank" rel="noopener noreferrer" className="text-gold-light underline">
+                <a href={preRegisterUrl} target="_blank" rel="noopener noreferrer" className="text-gold-light underline">
                   Spor Akademik
                 </a>{" "}
                 ön kayıt sayfasına yönlendirir.

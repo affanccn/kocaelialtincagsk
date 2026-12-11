@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { kits } from "@/content/site";
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
+import type { KitEntry } from "@/lib/site-content";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { Reveal } from "@/components/ui/Reveal";
@@ -11,7 +12,10 @@ import { CloseIcon } from "@/components/ui/Icons";
 
 /** Maç ve Antrenman formalarını 3D Tilt kartlarla sergileyen vitrin bölümü. */
 export function KitShowcase({ index = "02" }: { index?: string }) {
-  const [zoomed, setZoomed] = useState<(typeof kits)[number] | null>(null);
+  const { kits } = useSiteContent();
+  const [zoomed, setZoomed] = useState<KitEntry | null>(null);
+
+  if (kits.length === 0) return null;
 
   return (
     <section aria-labelledby="formalar-baslik" className="section border-t border-chalk/10">

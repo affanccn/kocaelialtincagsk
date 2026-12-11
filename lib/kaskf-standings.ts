@@ -1,3 +1,6 @@
+import { getSiteContent } from "./site-store";
+import type { TrackedLeagueEntry } from "./site-content";
+
 export type StandingRow = {
   rank: number;
   team: string;
@@ -210,7 +213,9 @@ async function fetchLeagueStandings(cfg: LeagueConfig): Promise<LeagueStandings>
 }
 
 export async function getAllStandings(): Promise<LeagueStandings[]> {
-  return Promise.all(TRACKED_LEAGUES.map(fetchLeagueStandings));
+  const site = await getSiteContent();
+  const leagues: TrackedLeagueEntry[] = site.trackedLeagues?.length ? site.trackedLeagues : TRACKED_LEAGUES;
+  return Promise.all(leagues.map(fetchLeagueStandings));
 }
 
 export type KaskfResultMatch = {
@@ -270,7 +275,9 @@ function parseFixturesHtml(html: string, cfg: LeagueConfig): KaskfResultMatch[] 
 /** Takip edilen liglerin KASKF'deki son tamamlanan Altınçağ maç skorlarını otomatik çeker. */
 export async function getRecentKaskfResults(): Promise<KaskfResultMatch[]> {
   const baseUrl = "https://www.kaskf.org/PuanDurumuWidget/Detay";
-  const activeLeagues = TRACKED_LEAGUES.filter((l) => l.ligId !== null);
+  const site = await getSiteContent();
+  const leagues: TrackedLeagueEntry[] = site.trackedLeagues?.length ? site.trackedLeagues : TRACKED_LEAGUES;
+  const activeLeagues = leagues.filter((l) => l.ligId !== null);
 
   const lists = await Promise.all(
     activeLeagues.map(async (cfg) => {

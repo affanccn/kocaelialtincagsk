@@ -1,6 +1,7 @@
 import type { Match } from "@/content/site";
 import { fetchLatestKaskfMatches } from "./kaskf";
 import { getRecentKaskfResults, type KaskfResultMatch } from "./kaskf-standings";
+import { getSiteContent } from "./site-store";
 
 type CachedPayload = {
   fetchedAt: number;
@@ -56,13 +57,20 @@ export type LiveMatchesData = {
  * Veriler doğrudan KASKF Haftalık Program Excel'inden ve Puan Durumu tablosundan gelir.
  */
 export async function getLiveMatches(now = new Date()): Promise<LiveMatchesData> {
-  const { sourceFile, upcomingFromExcel, recentPlayed } = await fetchKaskfAuto();
+  const [{ sourceFile, upcomingFromExcel, recentPlayed }, site] = await Promise.all([
+    fetchKaskfAuto(),
+    getSiteContent(),
+  ]);
+
+  const customUpcoming = (site.customMatches ?? []).filter((m) => !m.score && new Date(m.date) >= now);
+  const customPlayed = (site.customMatches ?? []).filter((m) => Boolean(m.score) || new Date(m.date) < now);
 
   const sortedExcel = [...upcomingFromExcel].sort((a, b) => +new Date(a.date) - +new Date(b.date));
   const futureExcel = sortedExcel.filter((m) => new Date(m.date) >= now);
-  const upcoming = futureExcel.length > 0 ? futureExcel : sortedExcel;
+  const upcomingBase = futureExcel.length > 0 ? futureExcel : sortedExcel;
+  const upcoming = [...customUpcoming, ...upcomingBase].sort((a, b) => +new Date(a.date) - +new Date(b.date));
 
-  const played: Array<Match & { weekLabel?: string }> = recentPlayed.map((r) => ({
+  const kaskfPlayed: Array<Match & { weekLabel?: string }> = recentPlayed.map((r) => ({
     id: r.id,
     date: now.toISOString(),
     category: r.category,
@@ -73,6 +81,9 @@ export async function getLiveMatches(now = new Date()): Promise<LiveMatchesData>
     venue: r.weekLabel ? `${r.weekLabel} · KASKF` : "KASKF Resmî Lig",
     score: r.score,
   }));
+
+  const sortedCustomPlayed = [...customPlayed].sort((a, b) => +new Date(b.date) - +new Date(a.date));
+  const played = [...sortedCustomPlayed, ...kaskfPlayed];
 
   return {
     sourceFile,

@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { club, navigation } from "@/content/site";
+import { navigation } from "@/content/site";
+import { getSiteContent } from "@/lib/site-store";
 import { Logo } from "@/components/ui/Logo";
 import { PreRegisterButton } from "@/components/ui/PreRegisterButton";
 import { InstagramIcon, PhoneIcon, MailIcon, PinIcon } from "@/components/ui/Icons";
 
-export function Footer() {
+export async function Footer() {
+  const { club } = await getSiteContent();
   const year = new Date().getFullYear();
   const { contact, social } = club;
   return (

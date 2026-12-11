@@ -1,10 +1,11 @@
-import { club } from "@/content/site";
+import { getSiteContent } from "@/lib/site-store";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { PreRegisterButton } from "@/components/ui/PreRegisterButton";
 import { InstagramIcon, MailIcon, PhoneIcon, PinIcon, WhatsappIcon } from "@/components/ui/Icons";
 
-export function ContactStrip({ isFullPage = false }: { isFullPage?: boolean }) {
+export async function ContactStrip({ isFullPage = false }: { isFullPage?: boolean }) {
+  const { club } = await getSiteContent();
   const { contact, social } = club;
   const mapUrl = `https://www.google.com/maps?q=${encodeURIComponent(contact.mapQuery)}&output=embed`;
 
@@ -97,6 +98,36 @@ export function ContactStrip({ isFullPage = false }: { isFullPage?: boolean }) {
                     >
                       TFF Sayfası
                     </a>
+                    {social.facebook && (
+                      <a
+                        href={social.facebook}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-full border border-chalk/20 px-4 py-1.5 text-sm text-chalk hover:border-gold hover:text-gold-light"
+                      >
+                        Facebook
+                      </a>
+                    )}
+                    {social.youtube && (
+                      <a
+                        href={social.youtube}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-full border border-chalk/20 px-4 py-1.5 text-sm text-chalk hover:border-gold hover:text-gold-light"
+                      >
+                        YouTube
+                      </a>
+                    )}
+                    {social.x && (
+                      <a
+                        href={social.x}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-full border border-chalk/20 px-4 py-1.5 text-sm text-chalk hover:border-gold hover:text-gold-light"
+                      >
+                        X (Twitter)
+                      </a>
+                    )}
                   </div>
                 </div>
               </li>

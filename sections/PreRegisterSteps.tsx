@@ -1,10 +1,11 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { preRegisterSteps } from "@/content/site";
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
 
 /** 4 adımlık animasyonlu ön kayıt süreci. */
 export function PreRegisterSteps() {
+  const { preRegisterSteps } = useSiteContent();
   const reduce = useReducedMotion();
 
   return (

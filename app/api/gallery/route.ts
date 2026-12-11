@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
-import { addGalleryPhoto, listUploadedGallery, removeGalleryPhoto } from "@/lib/gallery-store";
+import { addGalleryPhoto, listUploadedGallery, removeGalleryPhoto, updateGalleryCaption } from "@/lib/gallery-store";
 
 export const dynamic = "force-dynamic";
 
@@ -41,9 +42,32 @@ export async function POST(req: Request) {
       ratio,
     });
 
+    revalidatePath("/");
+    revalidatePath("/galeri");
     return NextResponse.json({ item }, { status: 201 });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Yükleme başarısız oldu.";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+export async function PATCH(req: Request) {
+  if (!isAdminAuthenticated()) {
+    return NextResponse.json({ error: "Yetkisiz erişim." }, { status: 401 });
+  }
+
+  try {
+    const body = (await req.json()) as { id?: string; caption?: string };
+    if (!body?.id) {
+      return NextResponse.json({ error: "Görsel ID'si gerekli." }, { status: 400 });
+    }
+    const updated = await updateGalleryCaption(body.id, String(body.caption ?? ""));
+    if (!updated) return NextResponse.json({ error: "Görsel bulunamadı." }, { status: 404 });
+    revalidatePath("/");
+    revalidatePath("/galeri");
+    return NextResponse.json({ item: updated });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Açıklama güncellenemedi.";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
@@ -62,6 +86,8 @@ export async function DELETE(req: Request) {
   try {
     const ok = await removeGalleryPhoto(id);
     if (!ok) return NextResponse.json({ error: "Görsel bulunamadı." }, { status: 404 });
+    revalidatePath("/");
+    revalidatePath("/galeri");
     return NextResponse.json({ ok: true });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Silme işlemi başarısız.";

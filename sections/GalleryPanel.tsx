@@ -1,89 +1,67 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import type { NewsItem } from "@/content/site";
 import type { StorageMode, UploadedGalleryItem } from "@/lib/gallery-store";
-import type { UploadedNewsItem } from "@/lib/news-store";
-import { CloseIcon } from "@/components/ui/Icons";
-import { cn, formatDate } from "@/lib/utils";
+import type { ManagedNewsItem } from "@/lib/news-store";
+import { defaultSiteContent, type SiteContent } from "@/lib/site-content";
+import { GeneralSettingsTab } from "@/components/panel/GeneralSettingsTab";
+import { HomeAndClubTab } from "@/components/panel/HomeAndClubTab";
+import { TeamsAndScheduleTab } from "@/components/panel/TeamsAndScheduleTab";
+import { KitsSponsorsMatchesTab } from "@/components/panel/KitsSponsorsMatchesTab";
+import { NewsManagerTab } from "@/components/panel/NewsManagerTab";
+import { GalleryManagerTab } from "@/components/panel/GalleryManagerTab";
+import { cn } from "@/lib/utils";
 
-const NEWS_CATEGORIES: NewsItem["category"][] = ["Duyuru", "Akademi", "Maç", "Kulüp"];
+type PanelTab = "genel" | "anasayfa" | "takimlar" | "vitrin" | "haberler" | "galeri";
 
-/** Telefondan seçilen büyük fotoğrafları yüklemeden önce tarayıcıda sıkıştırır (maks 1600px, JPEG). */
-async function compressImage(file: File): Promise<{ blob: Blob; ratio: number }> {
-  const bitmap = await createImageBitmap(file);
-  const ratio = bitmap.width / bitmap.height;
-  const maxSide = 1600;
-  let w = bitmap.width;
-  let h = bitmap.height;
-  if (w > maxSide || h > maxSide) {
-    if (w >= h) {
-      h = Math.round((h * maxSide) / w);
-      w = maxSide;
-    } else {
-      w = Math.round((w * maxSide) / h);
-      h = maxSide;
-    }
-  }
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    bitmap.close();
-    return { blob: file, ratio };
-  }
-  ctx.drawImage(bitmap, 0, 0, w, h);
-  bitmap.close();
-
-  const blob = await new Promise<Blob>((resolve) =>
-    canvas.toBlob((b) => resolve(b ?? file), "image/jpeg", 0.86),
-  );
-  return { blob, ratio: Number(ratio.toFixed(3)) };
-}
+const TABS: Array<{ id: PanelTab; label: string; isSiteConfig: boolean }> = [
+  { id: "genel", label: "Genel & İletişim", isSiteConfig: true },
+  { id: "anasayfa", label: "Ana Sayfa & Kulüp", isSiteConfig: true },
+  { id: "takimlar", label: "Takımlar & Program", isSiteConfig: true },
+  { id: "vitrin", label: "Formalar, Sponsor & Lig", isSiteConfig: true },
+  { id: "haberler", label: "Haberler", isSiteConfig: false },
+  { id: "galeri", label: "Fotoğraf Galerisi", isSiteConfig: false },
+];
 
 export function GalleryPanel() {
-  const fileRef = useRef<HTMLInputElement>(null);
-  const newsFileRef = useRef<HTMLInputElement>(null);
-
   const [loading, setLoading] = useState(true);
   const [authed, setAuthed] = useState(false);
   const [storageMode, setStorageMode] = useState<StorageMode>("local");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<"galeri" | "haberler">("galeri");
+  const [activeTab, setActiveTab] = useState<PanelTab>("genel");
 
-  // Galeri state
-  const [items, setItems] = useState<UploadedGalleryItem[]>([]);
-  const [caption, setCaption] = useState("");
-  const [uploading, setUploading] = useState(false);
-  const [status, setStatus] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  // Tüm site ayarları (SiteContent)
+  const [site, setSite] = useState<SiteContent>(defaultSiteContent);
+  const [dirty, setDirty] = useState(false);
+  const [savingSite, setSavingSite] = useState(false);
+  const [siteMsg, setSiteMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
-  // Haber state
-  const [newsItems, setNewsItems] = useState<UploadedNewsItem[]>([]);
-  const [newsTitle, setNewsTitle] = useState("");
-  const [newsCategory, setNewsCategory] = useState<NewsItem["category"]>("Duyuru");
-  const [newsDate, setNewsDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [newsExcerpt, setNewsExcerpt] = useState("");
-  const [newsBody, setNewsBody] = useState("");
-  const [newsCover, setNewsCover] = useState<File | null>(null);
-  const [newsSaving, setNewsSaving] = useState(false);
-  const [newsStatus, setNewsStatus] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  // Galeri & Haberler
+  const [galleryItems, setGalleryItems] = useState<UploadedGalleryItem[]>([]);
+  const [newsItems, setNewsItems] = useState<ManagedNewsItem[]>([]);
 
   const loadData = useCallback(async () => {
-    const [gRes, nRes] = await Promise.all([
+    const [sRes, gRes, nRes] = await Promise.all([
+      fetch("/api/admin/site", { cache: "no-store" }),
       fetch("/api/gallery", { cache: "no-store" }),
       fetch("/api/news", { cache: "no-store" }),
     ]);
+    if (sRes.ok) {
+      const data = (await sRes.json()) as { site?: SiteContent };
+      if (data.site) {
+        setSite(data.site);
+        setDirty(false);
+      }
+    }
     if (gRes.ok) {
-      const data = (await gRes.json()) as { items: UploadedGalleryItem[] };
-      setItems(data.items ?? []);
+      const data = (await gRes.json()) as { items?: UploadedGalleryItem[] };
+      setGalleryItems(data.items ?? []);
     }
     if (nRes.ok) {
-      const data = (await nRes.json()) as { items: UploadedNewsItem[] };
+      const data = (await nRes.json()) as { items?: ManagedNewsItem[] };
       setNewsItems(data.items ?? []);
     }
   }, []);
@@ -103,6 +81,61 @@ export function GalleryPanel() {
       }
     })();
   }, [loadData]);
+
+  const handleSiteChange = useCallback((updater: (prev: SiteContent) => SiteContent) => {
+    setSite((prev) => updater(prev));
+    setDirty(true);
+    setSiteMsg(null);
+  }, []);
+
+  const handleSaveSite = async () => {
+    setSavingSite(true);
+    setSiteMsg(null);
+    try {
+      const res = await fetch("/api/admin/site", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(site),
+      });
+      const data = (await res.json().catch(() => ({}))) as { site?: SiteContent; error?: string };
+      if (!res.ok || !data.site) {
+        setSiteMsg({ type: "err", text: data.error ?? "Ayarlar kaydedilemedi." });
+      } else {
+        setSite(data.site);
+        setDirty(false);
+        setSiteMsg({ type: "ok", text: "Tüm değişiklikler kaydedildi ve sitede anında yayına alındı!" });
+      }
+    } catch {
+      setSiteMsg({ type: "err", text: "Bağlantı hatası oluştu." });
+    } finally {
+      setSavingSite(false);
+    }
+  };
+
+  const handleResetDefaults = async () => {
+    if (
+      !window.confirm(
+        "Site metinlerini, iletişim bilgilerini ve takım ayarlarını ilk kurulum varsayılanlarına döndürmek istediğinize emin misiniz? (Yüklediğiniz galeri fotoğrafları ve haberler silinmez.)",
+      )
+    ) {
+      return;
+    }
+    setSavingSite(true);
+    setSiteMsg(null);
+    try {
+      const res = await fetch("/api/admin/site", { method: "DELETE" });
+      const data = (await res.json().catch(() => ({}))) as { site?: SiteContent; error?: string };
+      if (res.ok && data.site) {
+        setSite(data.site);
+        setDirty(false);
+        setSiteMsg({ type: "ok", text: "Site ayarları varsayılanlara döndürüldü." });
+      } else {
+        setSiteMsg({ type: "err", text: data.error ?? "Sıfırlanamadı." });
+      }
+    } finally {
+      setSavingSite(false);
+    }
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,110 +162,18 @@ export function GalleryPanel() {
     setAuthed(false);
   };
 
-  const handleGalleryFiles = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
-    setUploading(true);
-    setStatus(null);
-    let okCount = 0;
-    let lastError = "";
-
-    for (const file of Array.from(files)) {
-      try {
-        const { blob, ratio } = await compressImage(file);
-        const fd = new FormData();
-        fd.append("file", new File([blob], "photo.jpg", { type: "image/jpeg" }));
-        fd.append("caption", caption.trim() || "Altınçağ SK");
-        fd.append("ratio", String(ratio));
-
-        const res = await fetch("/api/gallery", { method: "POST", body: fd });
-        if (!res.ok) {
-          const d = (await res.json().catch(() => ({}))) as { error?: string };
-          lastError = d.error ?? "Yüklenemedi.";
-        } else {
-          okCount++;
-        }
-      } catch {
-        lastError = "Fotoğraf işlenemedi.";
-      }
-    }
-
-    if (fileRef.current) fileRef.current.value = "";
-    setUploading(false);
-
-    if (okCount > 0) {
-      setCaption("");
-      await loadData();
-      setStatus({ type: "ok", text: `${okCount} fotoğraf galeriye eklendi!` });
-    } else if (lastError) {
-      setStatus({ type: "err", text: lastError });
-    }
-  };
-
-  const handleDeletePhoto = async (id: string) => {
-    const res = await fetch(`/api/gallery?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-    if (res.ok) {
-      setItems((prev) => prev.filter((item) => item.id !== id));
-      setStatus({ type: "ok", text: "Fotoğraf galeriden kaldırıldı." });
-    }
-  };
-
-  const handleNewsSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setNewsSaving(true);
-    setNewsStatus(null);
-
-    try {
-      const fd = new FormData();
-      fd.append("title", newsTitle);
-      fd.append("category", newsCategory);
-      fd.append("date", newsDate);
-      fd.append("excerpt", newsExcerpt);
-      fd.append("body", newsBody);
-
-      if (newsCover) {
-        const { blob } = await compressImage(newsCover);
-        fd.append("file", new File([blob], "cover.jpg", { type: "image/jpeg" }));
-      }
-
-      const res = await fetch("/api/news", { method: "POST", body: fd });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) {
-        setNewsStatus({ type: "err", text: data.error ?? "Haber eklenemedi." });
-      } else {
-        setNewsTitle("");
-        setNewsExcerpt("");
-        setNewsBody("");
-        setNewsCover(null);
-        if (newsFileRef.current) newsFileRef.current.value = "";
-        await loadData();
-        setNewsStatus({ type: "ok", text: "Haber yayınlandı!" });
-      }
-    } catch {
-      setNewsStatus({ type: "err", text: "Bağlantı hatası oluştu." });
-    } finally {
-      setNewsSaving(false);
-    }
-  };
-
-  const handleDeleteNews = async (slug: string) => {
-    const res = await fetch(`/api/news?slug=${encodeURIComponent(slug)}`, { method: "DELETE" });
-    if (res.ok) {
-      setNewsItems((prev) => prev.filter((item) => item.slug !== slug));
-      setNewsStatus({ type: "ok", text: "Haber silindi." });
-    }
-  };
-
   if (loading) {
-    return <div className="card p-8 text-center text-chalk/70">Yükleniyor…</div>;
+    return <div className="card p-8 text-center text-chalk/70">Yönetim paneli yükleniyor…</div>;
   }
 
   if (!authed) {
     return (
       <form onSubmit={handleLogin} className="card mx-auto max-w-md p-6 sm:p-8">
         <p className="eyebrow">Yönetim Girişi</p>
-        <h2 className="mt-2 text-4xl">KULÜP PANELİ</h2>
+        <h2 className="mt-2 text-4xl">KULÜP YÖNETİM PANELİ</h2>
         <p className="mt-2 text-sm text-chalk/65">
-          Telefondan veya bilgisayardan galeriye fotoğraf ve yeni haber eklemek için panel şifresini girin.
+          Sitedeki tüm metinleri, iletişim bilgilerini, antrenörleri, antrenman programını, formaları, haberleri ve
+          fotoğraf galerisini yönetmek için şifrenizi girin.
         </p>
 
         <div className="mt-6">
@@ -260,50 +201,45 @@ export function GalleryPanel() {
     );
   }
 
+  const currentTabInfo = TABS.find((t) => t.id === activeTab);
+
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-6 pb-24">
+      {/* Üst Durum & Hızlı Linkler Barı */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-chalk/10 bg-pitch-950/75 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full border border-gold/40 bg-gold/10 px-3 py-1 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-gold-light">
             {storageMode === "blob"
-              ? "Depolama: Vercel Blob (Aktif)"
+              ? "Vercel Blob Aktif"
               : storageMode === "local"
-                ? "Depolama: Yerel Klasör"
-                : "Vercel Blob Kurulumu Bekleniyor"}
+                ? "Yerel Depolama"
+                : "Vercel Blob Bekleniyor"}
           </span>
-          <Link href="/galeri" className="rounded-full border border-chalk/20 px-3 py-1 text-xs text-chalk/80 hover:border-gold hover:text-gold-light">
-            Galeri →
-          </Link>
-          <Link href="/haberler" className="rounded-full border border-chalk/20 px-3 py-1 text-xs text-chalk/80 hover:border-gold hover:text-gold-light">
-            Haberler →
+          <Link
+            href="/"
+            target="_blank"
+            className="rounded-full border border-chalk/20 px-3 py-1 text-xs text-chalk/80 hover:border-gold hover:text-gold-light"
+          >
+            Siteyi Gör ↗
           </Link>
         </div>
-        <button type="button" onClick={handleLogout} className="text-xs uppercase tracking-widest text-chalk/60 hover:text-gold-light">
-          Çıkış Yap
-        </button>
-      </div>
 
-      <div className="grid grid-cols-2 gap-2 rounded-2xl border border-chalk/10 bg-pitch-950/80 p-1.5">
-        <button
-          type="button"
-          onClick={() => setActiveTab("galeri")}
-          className={cn(
-            "rounded-xl py-3 font-condensed text-base font-bold uppercase tracking-[0.16em] transition-colors",
-            activeTab === "galeri" ? "bg-gold text-night" : "text-chalk/75 hover:text-chalk",
-          )}
-        >
-          Fotoğraf Galerisi ({items.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("haberler")}
-          className={cn(
-            "rounded-xl py-3 font-condensed text-base font-bold uppercase tracking-[0.16em] transition-colors",
-            activeTab === "haberler" ? "bg-gold text-night" : "text-chalk/75 hover:text-chalk",
-          )}
-        >
-          Haberler ({newsItems.length})
-        </button>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={handleResetDefaults}
+            className="text-xs text-chalk/50 hover:text-red-300"
+          >
+            Varsayılanlara Sıfırla
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="text-xs font-semibold uppercase tracking-widest text-chalk/70 hover:text-gold-light"
+          >
+            Çıkış Yap
+          </button>
+        </div>
       </div>
 
       {storageMode === "unconfigured-vercel" && (
@@ -316,247 +252,92 @@ export function GalleryPanel() {
         </div>
       )}
 
-      {activeTab === "galeri" ? (
-        <>
-          <div className="card p-6 sm:p-8">
-            <p className="eyebrow">Yeni Fotoğraf Ekle</p>
-            <h2 className="mt-1 text-3xl sm:text-4xl">TELEFONDAN YÜKLE</h2>
-
-            <div className="mt-5">
-              <label htmlFor="photo-caption" className="text-xs uppercase tracking-wider text-chalk/65">
-                Açıklama / Başlık (İsteğe Bağlı)
-              </label>
-              <input
-                id="photo-caption"
-                type="text"
-                maxLength={80}
-                value={caption}
-                onChange={(e) => setCaption(e.target.value)}
-                placeholder="Örn. U14 Lig Maçı, Akademi Antrenmanı..."
-                className="mt-2 w-full rounded-xl border border-chalk/15 bg-night/80 px-4 py-3 text-base text-chalk placeholder:text-chalk/35 focus:border-gold focus:outline-none"
-              />
-            </div>
-
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(e) => handleGalleryFiles(e.target.files)}
-              className="sr-only"
-              id="gallery-file-input"
-            />
-
-            <label
-              htmlFor="gallery-file-input"
-              className="mt-5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gold/45 bg-night/60 px-6 py-10 text-center transition-colors hover:border-gold hover:bg-gold/5"
+      {/* 6 Sekmeli Navigasyon */}
+      <nav aria-label="Panel bölümleri" className="grid grid-cols-2 gap-1.5 rounded-2xl border border-chalk/10 bg-pitch-950/85 p-1.5 sm:grid-cols-3 lg:grid-cols-6">
+        {TABS.map((t) => {
+          const active = t.id === activeTab;
+          const badge =
+            t.id === "haberler"
+              ? ` (${newsItems.length})`
+              : t.id === "galeri"
+                ? ` (${galleryItems.length})`
+                : "";
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setActiveTab(t.id)}
+              className={cn(
+                "rounded-xl px-2.5 py-2.5 font-condensed text-xs font-bold uppercase tracking-[0.12em] transition-colors sm:text-sm",
+                active ? "bg-gold text-night" : "text-chalk/75 hover:bg-chalk/5 hover:text-chalk",
+              )}
             >
-              <span className="font-display text-3xl uppercase text-gold-light">
-                {uploading ? "YÜKLENİYOR..." : "FOTOĞRAF SEÇ / ÇEK"}
-              </span>
-              <span className="mt-2 text-sm text-chalk/65">
-                Telefon galerisinden birden fazla Instagram fotoğrafı seçebilirsin (otomatik optimize edilir).
-              </span>
-            </label>
-
-            {status && (
-              <p
-                role="status"
-                className={`mt-4 rounded-xl px-4 py-2.5 text-sm ${
-                  status.type === "ok"
-                    ? "border border-gold/40 bg-gold/15 text-gold-light"
-                    : "border border-red-400/40 bg-red-500/10 text-red-300"
-                }`}
-              >
-                {status.text}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <h3 className="mb-4 text-3xl">YÜKLENEN FOTOĞRAFLAR ({items.length})</h3>
-            {items.length === 0 ? (
-              <div className="card p-8 text-center text-sm text-chalk/60">
-                Henüz panelden fotoğraf yüklenmedi. Yukarıdaki alandan ilk fotoğrafını ekle!
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {items.map((item) => (
-                  <div key={item.id} className="card group relative overflow-hidden">
-                    <div className="relative aspect-square w-full">
-                      <Image src={item.src} alt={item.alt} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover" />
-                    </div>
-                    <div className="flex items-center justify-between gap-2 p-3">
-                      <p className="truncate text-xs text-chalk/85">{item.caption}</p>
-                      <button
-                        type="button"
-                        onClick={() => handleDeletePhoto(item.id)}
-                        aria-label={`${item.caption} fotoğrafını sil`}
-                        className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-red-400/30 bg-red-500/10 text-red-300 hover:bg-red-500/25"
-                      >
-                        <CloseIcon className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </>
-      ) : (
-        <>
-          <form onSubmit={handleNewsSubmit} className="card space-y-5 p-6 sm:p-8">
-            <div>
-              <p className="eyebrow">Yeni Haber / Duyuru</p>
-              <h2 className="mt-1 text-3xl sm:text-4xl">HABER YAYINLA</h2>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <label htmlFor="news-title" className="text-xs uppercase tracking-wider text-chalk/65">
-                  Başlık *
-                </label>
-                <input
-                  id="news-title"
-                  type="text"
-                  required
-                  maxLength={120}
-                  value={newsTitle}
-                  onChange={(e) => setNewsTitle(e.target.value)}
-                  placeholder="Örn. U14 Takımımızdan Farklı Galibiyet!"
-                  className="mt-1.5 w-full rounded-xl border border-chalk/15 bg-night/80 px-4 py-3 text-base text-chalk placeholder:text-chalk/35 focus:border-gold focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="news-category" className="text-xs uppercase tracking-wider text-chalk/65">
-                  Kategori
-                </label>
-                <select
-                  id="news-category"
-                  value={newsCategory}
-                  onChange={(e) => setNewsCategory(e.target.value as NewsItem["category"])}
-                  className="mt-1.5 w-full rounded-xl border border-chalk/15 bg-night/80 px-4 py-3 text-base text-chalk focus:border-gold focus:outline-none"
-                >
-                  {NEWS_CATEGORIES.map((c) => (
-                    <option key={c} value={c} className="bg-night text-chalk">
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="news-date" className="text-xs uppercase tracking-wider text-chalk/65">
-                  Tarih
-                </label>
-                <input
-                  id="news-date"
-                  type="date"
-                  value={newsDate}
-                  onChange={(e) => setNewsDate(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-chalk/15 bg-night/80 px-4 py-3 text-base text-chalk focus:border-gold focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="news-excerpt" className="text-xs uppercase tracking-wider text-chalk/65">
-                Kısa Özet (İsteğe Bağlı)
-              </label>
-              <input
-                id="news-excerpt"
-                type="text"
-                maxLength={180}
-                value={newsExcerpt}
-                onChange={(e) => setNewsExcerpt(e.target.value)}
-                placeholder="Kartlarda görünecek 1-2 cümlelik özet"
-                className="mt-1.5 w-full rounded-xl border border-chalk/15 bg-night/80 px-4 py-3 text-sm text-chalk placeholder:text-chalk/35 focus:border-gold focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="news-body" className="text-xs uppercase tracking-wider text-chalk/65">
-                Haber Metni * (Her satır yeni paragraf olur)
-              </label>
-              <textarea
-                id="news-body"
-                required
-                rows={5}
-                value={newsBody}
-                onChange={(e) => setNewsBody(e.target.value)}
-                placeholder="Haberin veya duyurunun detaylarını buraya yazın..."
-                className="mt-1.5 w-full rounded-xl border border-chalk/15 bg-night/80 px-4 py-3 text-base text-chalk placeholder:text-chalk/35 focus:border-gold focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="news-cover" className="text-xs uppercase tracking-wider text-chalk/65">
-                Kapak Fotoğrafı (İsteğe Bağlı)
-              </label>
-              <input
-                ref={newsFileRef}
-                id="news-cover"
-                type="file"
-                accept="image/*"
-                onChange={(e) => setNewsCover(e.target.files?.[0] ?? null)}
-                className="mt-1.5 block w-full rounded-xl border border-chalk/15 bg-night/80 px-4 py-2.5 text-sm text-chalk file:mr-4 file:rounded-full file:border-0 file:bg-gold file:px-4 file:py-1.5 file:font-condensed file:text-xs file:font-bold file:uppercase file:tracking-wider file:text-night"
-              />
-            </div>
-
-            {newsStatus && (
-              <p
-                role="status"
-                className={`rounded-xl px-4 py-2.5 text-sm ${
-                  newsStatus.type === "ok"
-                    ? "border border-gold/40 bg-gold/15 text-gold-light"
-                    : "border border-red-400/40 bg-red-500/10 text-red-300"
-                }`}
-              >
-                {newsStatus.text}
-              </p>
-            )}
-
-            <button type="submit" disabled={newsSaving} className="btn-gold w-full py-3.5 text-base disabled:opacity-60">
-              {newsSaving ? "Yayınlanıyor..." : "Haberi Yayınla"}
+              {t.label}
+              {badge}
             </button>
-          </form>
+          );
+        })}
+      </nav>
 
-          <div>
-            <h3 className="mb-4 text-3xl">PANELDEN EKLENEN HABERLER ({newsItems.length})</h3>
-            {newsItems.length === 0 ? (
-              <div className="card p-8 text-center text-sm text-chalk/60">
-                Henüz panelden haber eklenmedi. Yukarıdaki formdan ilk haberini yayınla!
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {newsItems.map((n) => (
-                  <div key={n.slug} className="card flex items-center justify-between gap-4 p-4">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-chalk/55">
-                        <span className="rounded-full bg-gold/15 px-2.5 py-0.5 font-condensed font-bold uppercase tracking-wider text-gold-light">
-                          {n.category}
-                        </span>
-                        <span>{formatDate(n.date)}</span>
-                      </div>
-                      <Link href={`/haberler/${n.slug}`} className="mt-1 block truncate font-display text-2xl text-chalk hover:text-gold-light">
-                        {n.title}
-                      </Link>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteNews(n.slug)}
-                      aria-label={`${n.title} haberini sil`}
-                      className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-red-400/30 bg-red-500/10 text-red-300 hover:bg-red-500/25"
-                    >
-                      <CloseIcon className="h-4 w-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+      {/* Kayıt Durum Mesajı */}
+      {siteMsg && (
+        <div
+          role="status"
+          className={cn(
+            "rounded-2xl px-4 py-3 text-sm",
+            siteMsg.type === "ok"
+              ? "border border-gold/45 bg-gold/15 text-gold-light"
+              : "border border-red-400/40 bg-red-500/10 text-red-300",
+          )}
+        >
+          {siteMsg.text}
+        </div>
+      )}
+
+      {/* Üst Kaydet Barı (Site ayar sekmelerindeyken hızlı erişim) */}
+      {currentTabInfo?.isSiteConfig && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/25 bg-night/70 px-4 py-3">
+          <p className="text-xs text-chalk/70">
+            {dirty
+              ? "Kaydedilmemiş değişiklikleriniz var. Kaydet butonuna basınca sitede anında güncellenir."
+              : "Bu sekmedeki tüm alanları düzenleyip sağdaki Kaydet butonuyla yayına alabilirsiniz."}
+          </p>
+          <button
+            type="button"
+            onClick={handleSaveSite}
+            disabled={savingSite}
+            className="btn-gold px-6 py-2.5 text-sm disabled:opacity-60"
+          >
+            {savingSite ? "Kaydediliyor..." : "Değişiklikleri Kaydet"}
+          </button>
+        </div>
+      )}
+
+      {/* Aktif Sekme İçeriği */}
+      {activeTab === "genel" && <GeneralSettingsTab site={site} onChange={handleSiteChange} />}
+      {activeTab === "anasayfa" && <HomeAndClubTab site={site} onChange={handleSiteChange} />}
+      {activeTab === "takimlar" && <TeamsAndScheduleTab site={site} onChange={handleSiteChange} />}
+      {activeTab === "vitrin" && <KitsSponsorsMatchesTab site={site} onChange={handleSiteChange} />}
+      {activeTab === "haberler" && <NewsManagerTab newsItems={newsItems} onReload={loadData} />}
+      {activeTab === "galeri" && <GalleryManagerTab items={galleryItems} onReload={loadData} />}
+
+      {/* Altta Yüzen (Sticky) Kaydet Barı — Değişiklik yapıldığında otomatik belirir */}
+      {dirty && (
+        <div className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-2xl rounded-2xl border border-gold bg-night/95 p-3.5 shadow-[0_15px_50px_rgba(0,0,0,0.85)] backdrop-blur-md md:bottom-6">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs font-medium text-gold-light sm:text-sm">
+              Kaydedilmemiş değişiklikler var
+            </span>
+            <button
+              type="button"
+              onClick={handleSaveSite}
+              disabled={savingSite}
+              className="btn-gold px-6 py-2.5 text-sm disabled:opacity-60"
+            >
+              {savingSite ? "Kaydediliyor..." : "Şimdi Kaydet"}
+            </button>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

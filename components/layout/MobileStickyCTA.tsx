@@ -1,14 +1,16 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { club } from "@/content/site";
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { PreRegisterButton } from "@/components/ui/PreRegisterButton";
 import { BallIcon } from "@/components/ui/BallIcon";
 import { WhatsappIcon } from "@/components/ui/Icons";
 
 /** Mobilde ekranın altında sabit ön kayıt butonu + sağ üstünde çakışmayan küçük WhatsApp butonu. */
 export function MobileStickyCTA() {
+  const { club } = useSiteContent();
   const pathname = usePathname();
+  if (pathname?.startsWith("/panel")) return null;
   return (
     <>
       {/* Sağ altta, sticky CTA'nın hemen üstünde küçük WhatsApp butonu */}

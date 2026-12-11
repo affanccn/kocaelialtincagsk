@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { club } from "@/content/site";
+import { club as defaultClub } from "@/content/site";
+import type { SiteContent } from "./site-content";
 import { SITE_URL, absoluteUrl } from "./site-url";
 
 type PageMeta = {
@@ -8,10 +9,10 @@ type PageMeta = {
   path: string;
 };
 
-export const defaultDescription = `${club.name}: 5 yaştan A takıma Gebze'nin futbol kulübü. 5–14 yaş futbol akademisi, altyapı ligleri, A Takım ve online ön kayıt.`;
+export const defaultDescription = `${defaultClub.name}: 5 yaştan A takıma Gebze'nin futbol kulübü. 5–14 yaş futbol akademisi, altyapı ligleri, A Takım ve online ön kayıt.`;
 
 export function buildMetadata({ title, description = defaultDescription, path }: PageMeta): Metadata {
-  const fullTitle = title ? `${title} | ${club.shortName}` : `${club.name} | Gebze Futbol Akademisi`;
+  const fullTitle = title ? `${title} | ${defaultClub.shortName}` : `${defaultClub.name} | Gebze Futbol Akademisi`;
   return {
     title: fullTitle,
     description,
@@ -20,7 +21,7 @@ export function buildMetadata({ title, description = defaultDescription, path }:
       title: fullTitle,
       description,
       url: absoluteUrl(path),
-      siteName: club.name,
+      siteName: defaultClub.name,
       locale: "tr_TR",
       type: "website",
     },
@@ -33,7 +34,9 @@ export function buildMetadata({ title, description = defaultDescription, path }:
 }
 
 /** schema.org SportsOrganization yapılandırılmış verisi */
-export function organizationJsonLd() {
+export function organizationJsonLd(site?: SiteContent) {
+  const club = site?.club ?? defaultClub;
+  const logoPath = site?.logoUrl || "/logo.png";
   const { contact, social } = club;
   return {
     "@context": "https://schema.org",
@@ -44,7 +47,7 @@ export function organizationJsonLd() {
     alternateName: club.shortName,
     sport: "Soccer",
     url: SITE_URL,
-    logo: absoluteUrl("/logo.png"),
+    logo: logoPath.startsWith("http") ? logoPath : absoluteUrl(logoPath),
     image: absoluteUrl("/opengraph-image.png"),
     description: club.description,
     ...(club.foundedYear ? { foundingDate: String(club.foundedYear) } : {}),

@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { hero } from "@/content/site";
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { PreRegisterButton } from "@/components/ui/PreRegisterButton";
 import { BallIcon } from "@/components/ui/BallIcon";
 import { usePitchEngine } from "./usePitchEngine";
@@ -28,6 +28,7 @@ function SplitWord({ text, className, letterClassName }: { text: string; classNa
 }
 
 export function Hero() {
+  const { hero } = useSiteContent();
   const containerRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion();

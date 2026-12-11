@@ -1,17 +1,20 @@
+"use client";
+
 import Image from "next/image";
-import { club } from "@/content/site";
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { cn } from "@/lib/utils";
 
-/** Kulüp logosu: public/logo.png (120×120). Daha yüksek çözünürlüklü logo gelirse aynı adla değiştirin. */
+/** Kulüp logosu: panelden değiştirilirse yeni görseli, yoksa /logo.png'yi kullanır. */
 export function Logo({ size = 48, className, priority }: { size?: number; className?: string; priority?: boolean }) {
+  const { logoUrl, club } = useSiteContent();
   return (
     <Image
-      src="/logo.png"
+      src={logoUrl || "/logo.png"}
       alt={`${club.name} logosu`}
       width={size}
       height={size}
       priority={priority}
-      className={cn("select-none rounded-full", className)}
+      className={cn("select-none rounded-full object-cover", className)}
     />
   );
 }

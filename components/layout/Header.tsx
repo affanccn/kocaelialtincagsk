@@ -4,12 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { club, navigation } from "@/content/site";
+import { navigation } from "@/content/site";
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/ui/Logo";
 import { PreRegisterButton } from "@/components/ui/PreRegisterButton";
 
 export function Header() {
+  const { club } = useSiteContent();
   const pathname = usePathname();
   const reduce = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);

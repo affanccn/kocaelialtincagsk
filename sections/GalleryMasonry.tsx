@@ -28,8 +28,7 @@ export function GalleryMasonry({ limit, showHeader = true }: { limit?: number; s
     };
   }, []);
 
-  // Panelden fotoğraf yüklendiyse onları öne çıkar (gerçek fotoğraflar varsa placeholder'ları gizle)
-  const combined = uploaded.length > 0 ? [...uploaded, ...gallery.filter((g) => Boolean(g.src))] : gallery;
+  const combined = uploaded.length > 0 ? uploaded : gallery;
   const items = limit ? combined.slice(0, limit) : combined;
 
   return (

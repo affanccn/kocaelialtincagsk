@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { club, stats, values } from "@/content/site";
+import { getSiteContent } from "@/lib/site-store";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Counter } from "@/components/ui/Counter";
 import { Reveal } from "@/components/ui/Reveal";
@@ -7,7 +7,8 @@ import { TiltCard } from "@/components/ui/TiltCard";
 import { PlaceholderBadge } from "@/components/ui/PlaceholderBadge";
 import { ArrowIcon } from "@/components/ui/Icons";
 
-export function ClubIntro() {
+export async function ClubIntro() {
+  const { club, stats, values } = await getSiteContent();
   return (
     <section aria-labelledby="kulup-tanitim" className="section">
       <div className="container">

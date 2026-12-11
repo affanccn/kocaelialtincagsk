@@ -1,6 +1,7 @@
 import Image from "next/image";
-import { club, PRE_REGISTER_QR_FILE, PRE_REGISTER_URL, preRegisterFaq } from "@/content/site";
+import { club as defaultClub, PRE_REGISTER_QR_FILE } from "@/content/site";
 import { findQrImage } from "@/lib/qr";
+import { getSiteContent } from "@/lib/site-store";
 import { buildMetadata } from "@/lib/seo";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PreRegisterButton } from "@/components/ui/PreRegisterButton";
@@ -10,12 +11,13 @@ import { PhoneIcon, WhatsappIcon } from "@/components/ui/Icons";
 
 export const metadata = buildMetadata({
   title: "Ön Kayıt",
-  description: `${club.name} futbol akademisi online ön kayıt süreci, Spor Akademik form bağlantısı ve QR kodu.`,
+  description: `${defaultClub.name} futbol akademisi online ön kayıt süreci, Spor Akademik form bağlantısı ve QR kodu.`,
   path: "/on-kayit",
 });
 
-export default function PreRegisterPage() {
-  const qrSrc = findQrImage();
+export default async function PreRegisterPage() {
+  const { club, preRegisterUrl, qrImageUrl, preRegisterFaq } = await getSiteContent();
+  const qrSrc = qrImageUrl.trim() || findQrImage();
 
   return (
     <div className="pt-[var(--header-h)]">
@@ -96,8 +98,8 @@ export default function PreRegisterPage() {
                   Telefonunla okut, formu hemen aç
                 </p>
                 <p className="mt-2 break-all rounded-lg border border-chalk/10 bg-night/70 px-3 py-2 font-mono text-xs text-gold-light">
-                  <a href={PRE_REGISTER_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                    {PRE_REGISTER_URL}
+                  <a href={preRegisterUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    {preRegisterUrl}
                   </a>
                 </p>
               </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import type { AnchorHTMLAttributes, ReactNode } from "react";
-import { PRE_REGISTER_URL } from "@/content/site";
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { trackPreRegister, type PreRegisterSource } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { Magnetic } from "./Magnetic";
@@ -38,10 +38,11 @@ export function PreRegisterButton({
   onClick,
   ...rest
 }: Props) {
+  const { preRegisterUrl } = useSiteContent();
   const link = (
     <a
       {...rest}
-      href={PRE_REGISTER_URL}
+      href={preRegisterUrl}
       target="_blank"
       rel="noopener noreferrer"
       data-cursor="grow"

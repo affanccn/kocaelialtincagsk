@@ -5,14 +5,16 @@ import { del, list, put } from "@vercel/blob";
 import { news as staticNews, type NewsItem } from "@/content/site";
 import { getStorageMode } from "./gallery-store";
 
-export type UploadedNewsItem = NewsItem & {
-  id: string;
-  createdAt: string;
-  fromPanel: true;
+export type ManagedNewsItem = NewsItem & {
+  id?: string;
+  createdAt?: string;
+  fromPanel?: boolean;
 };
 
-const META_BLOB_PATH = "news/meta.json";
-const LOCAL_META_PATH = path.join(process.cwd(), "content", "news-uploads.json");
+const ALL_BLOB_PATH = "news/all-v2.json";
+const LEGACY_BLOB_PATH = "news/meta.json";
+const LOCAL_ALL_PATH = path.join(process.cwd(), "content", "news-all.json");
+const LOCAL_LEGACY_PATH = path.join(process.cwd(), "content", "news-uploads.json");
 const LOCAL_UPLOAD_DIR = path.join(process.cwd(), "public", "haberler", "uploads");
 
 function slugifyTurkish(input: string) {
@@ -39,37 +41,35 @@ function slugifyTurkish(input: string) {
   return `${base || "haber"}-${Date.now().toString(36).slice(-4)}`;
 }
 
-export async function listUploadedNews(): Promise<UploadedNewsItem[]> {
+async function readJsonFromStore<T>(blobPath: string, localPath: string): Promise<T | null> {
   const mode = getStorageMode();
   if (mode === "blob") {
     try {
-      const { blobs } = await list({ prefix: META_BLOB_PATH, limit: 1 });
-      const meta = blobs.find((b) => b.pathname === META_BLOB_PATH) ?? blobs[0];
-      if (!meta) return [];
+      const { blobs } = await list({ prefix: blobPath, limit: 1 });
+      const meta = blobs.find((b) => b.pathname === blobPath) ?? blobs[0];
+      if (!meta) return null;
       const res = await fetch(meta.url, { cache: "no-store" });
-      if (!res.ok) return [];
-      const data = (await res.json()) as UploadedNewsItem[];
-      return Array.isArray(data) ? data : [];
+      if (!res.ok) return null;
+      return (await res.json()) as T;
     } catch {
-      return [];
+      return null;
     }
   }
   if (mode === "local") {
     try {
-      const raw = await fs.readFile(LOCAL_META_PATH, "utf8");
-      const data = JSON.parse(raw) as UploadedNewsItem[];
-      return Array.isArray(data) ? data : [];
+      const raw = await fs.readFile(localPath, "utf8");
+      return JSON.parse(raw) as T;
     } catch {
-      return [];
+      return null;
     }
   }
-  return [];
+  return null;
 }
 
-async function saveMeta(items: UploadedNewsItem[]) {
+async function saveAllNews(items: ManagedNewsItem[]) {
   const mode = getStorageMode();
   if (mode === "blob") {
-    await put(META_BLOB_PATH, JSON.stringify(items, null, 2), {
+    await put(ALL_BLOB_PATH, JSON.stringify(items, null, 2), {
       access: "public",
       addRandomSuffix: false,
       allowOverwrite: true,
@@ -78,22 +78,49 @@ async function saveMeta(items: UploadedNewsItem[]) {
     return;
   }
   if (mode === "local") {
-    await fs.mkdir(path.dirname(LOCAL_META_PATH), { recursive: true });
-    await fs.writeFile(LOCAL_META_PATH, JSON.stringify(items, null, 2), "utf8");
+    await fs.mkdir(path.dirname(LOCAL_ALL_PATH), { recursive: true });
+    await fs.writeFile(LOCAL_ALL_PATH, JSON.stringify(items, null, 2), "utf8");
   }
 }
 
-export async function getAllNews(): Promise<NewsItem[]> {
-  const uploaded = await listUploadedNews();
-  const uploadedSorted = [...uploaded].sort((a, b) => +new Date(b.date) - +new Date(a.date));
+/**
+ * Tüm düzenlenebilir haber listesini döndürür.
+ * İlk çalıştırmada mevcut panel haberleri + varsayılan 5 haberle otomatik başlatılır.
+ */
+export async function listAllManagedNews(): Promise<ManagedNewsItem[]> {
+  const all = await readJsonFromStore<ManagedNewsItem[]>(ALL_BLOB_PATH, LOCAL_ALL_PATH);
+  if (Array.isArray(all)) return all;
+
+  const legacy = (await readJsonFromStore<ManagedNewsItem[]>(LEGACY_BLOB_PATH, LOCAL_LEGACY_PATH)) ?? [];
+  const legacySorted = [...legacy].sort((a, b) => +new Date(b.date) - +new Date(a.date));
   const staticSorted = [...staticNews].sort((a, b) => +new Date(b.date) - +new Date(a.date));
-  // Panelden eklenen yeni haberler her zaman statik haberlerin üstünde listelenir
-  return [...uploadedSorted, ...staticSorted];
+  return [...legacySorted, ...staticSorted];
+}
+
+export async function getAllNews(): Promise<NewsItem[]> {
+  return listAllManagedNews();
 }
 
 export async function getNewsBySlug(slug: string): Promise<NewsItem | null> {
-  const uploaded = await listUploadedNews();
-  return uploaded.find((n) => n.slug === slug) ?? staticNews.find((n) => n.slug === slug) ?? null;
+  const all = await listAllManagedNews();
+  return all.find((n) => n.slug === slug) ?? null;
+}
+
+async function storeNewsImage(buffer: Buffer, contentType: string, id: string): Promise<string> {
+  const mode = getStorageMode();
+  const ext = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
+  if (mode === "blob") {
+    const blob = await put(`news/${id}.${ext}`, buffer, {
+      access: "public",
+      contentType,
+      addRandomSuffix: false,
+    });
+    return blob.url;
+  }
+  await fs.mkdir(LOCAL_UPLOAD_DIR, { recursive: true });
+  const filename = `${id}.${ext}`;
+  await fs.writeFile(path.join(LOCAL_UPLOAD_DIR, filename), buffer);
+  return `/haberler/uploads/${filename}`;
 }
 
 export async function addNewsItem(params: {
@@ -102,9 +129,10 @@ export async function addNewsItem(params: {
   date?: string;
   excerpt?: string;
   bodyText: string;
+  imageUrl?: string;
   imageBuffer?: Buffer;
   imageContentType?: string;
-}): Promise<UploadedNewsItem> {
+}): Promise<ManagedNewsItem> {
   const mode = getStorageMode();
   if (mode === "unconfigured-vercel") {
     throw new Error("Vercel Blob aktif değil. Vercel panelinden Storage > Blob ekleyin.");
@@ -124,30 +152,12 @@ export async function addNewsItem(params: {
   const date = params.date?.trim() || new Date().toISOString().slice(0, 10);
   const excerpt = params.excerpt?.trim() || paragraphs[0].slice(0, 155);
 
-  let image: string | undefined;
+  let image = params.imageUrl?.trim() || undefined;
   if (params.imageBuffer && params.imageContentType) {
-    const ext =
-      params.imageContentType === "image/png"
-        ? "png"
-        : params.imageContentType === "image/webp"
-          ? "webp"
-          : "jpg";
-    if (mode === "blob") {
-      const blob = await put(`news/${id}.${ext}`, params.imageBuffer, {
-        access: "public",
-        contentType: params.imageContentType,
-        addRandomSuffix: false,
-      });
-      image = blob.url;
-    } else {
-      await fs.mkdir(LOCAL_UPLOAD_DIR, { recursive: true });
-      const filename = `${id}.${ext}`;
-      await fs.writeFile(path.join(LOCAL_UPLOAD_DIR, filename), params.imageBuffer);
-      image = `/haberler/uploads/${filename}`;
-    }
+    image = await storeNewsImage(params.imageBuffer, params.imageContentType, id);
   }
 
-  const item: UploadedNewsItem = {
+  const item: ManagedNewsItem = {
     id,
     slug,
     title,
@@ -160,9 +170,63 @@ export async function addNewsItem(params: {
     fromPanel: true,
   };
 
-  const existing = await listUploadedNews();
-  await saveMeta([item, ...existing]);
+  const existing = await listAllManagedNews();
+  await saveAllNews([item, ...existing]);
   return item;
+}
+
+export async function updateNewsItem(params: {
+  slug: string;
+  title: string;
+  category: NewsItem["category"];
+  date?: string;
+  excerpt?: string;
+  bodyText: string;
+  imageUrl?: string;
+  removeImage?: boolean;
+  imageBuffer?: Buffer;
+  imageContentType?: string;
+}): Promise<ManagedNewsItem | null> {
+  const mode = getStorageMode();
+  if (mode === "unconfigured-vercel") {
+    throw new Error("Vercel Blob aktif değil.");
+  }
+
+  const existing = await listAllManagedNews();
+  const idx = existing.findIndex((n) => n.slug === params.slug);
+  if (idx === -1) return null;
+
+  const current = existing[idx];
+  const title = params.title.trim() || current.title;
+  const paragraphs = params.bodyText
+    .split(/\r?\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const body = paragraphs.length > 0 ? paragraphs : current.body;
+  const date = params.date?.trim() || current.date;
+  const excerpt = params.excerpt?.trim() || body[0]?.slice(0, 155) || current.excerpt;
+
+  let image = params.removeImage ? undefined : params.imageUrl?.trim() || current.image;
+  if (params.imageBuffer && params.imageContentType) {
+    const id = `n-${Date.now()}-${crypto.randomBytes(2).toString("hex")}`;
+    image = await storeNewsImage(params.imageBuffer, params.imageContentType, id);
+  }
+
+  const updated: ManagedNewsItem = {
+    ...current,
+    title,
+    category: params.category,
+    date,
+    excerpt,
+    body,
+    image,
+  };
+  if (!image) delete updated.image;
+
+  const next = [...existing];
+  next[idx] = updated;
+  await saveAllNews(next);
+  return updated;
 }
 
 export async function removeNewsItem(slug: string): Promise<boolean> {
@@ -171,12 +235,12 @@ export async function removeNewsItem(slug: string): Promise<boolean> {
     throw new Error("Vercel Blob aktif değil.");
   }
 
-  const existing = await listUploadedNews();
+  const existing = await listAllManagedNews();
   const target = existing.find((n) => n.slug === slug);
   if (!target) return false;
 
   if (target.image) {
-    if (mode === "blob") {
+    if (mode === "blob" && target.image.includes(".blob.vercel-storage.com")) {
       try {
         await del(target.image);
       } catch {
@@ -188,6 +252,6 @@ export async function removeNewsItem(slug: string): Promise<boolean> {
     }
   }
 
-  await saveMeta(existing.filter((n) => n.slug !== slug));
+  await saveAllNews(existing.filter((n) => n.slug !== slug));
   return true;
 }
