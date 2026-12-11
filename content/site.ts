@@ -73,6 +73,8 @@ export const club = {
     facebook: "",
     youtube: "",
     x: "",
+    /** TikTok profil linki (boşsa sitede gizlenir). Örn. https://www.tiktok.com/@kullaniciadi */
+    tiktok: "",
     whatsapp: "https://wa.me/905424106969",
   },
 };

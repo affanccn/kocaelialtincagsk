@@ -8,6 +8,12 @@ export const InstagramIcon = ({ className }: P) => (
     <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
   </svg>
 );
+export const TiktokIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}>
+    <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" />
+    <path d="M14 3c.4 2.6 2.2 4.4 5 4.7" />
+  </svg>
+);
 export const PhoneIcon = ({ className }: P) => (
   <svg viewBox="0 0 24 24" className={className} {...base}>
     <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />

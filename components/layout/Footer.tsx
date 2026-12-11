@@ -3,7 +3,7 @@ import { navigation } from "@/content/site";
 import { getSiteContent } from "@/lib/site-store";
 import { Logo } from "@/components/ui/Logo";
 import { PreRegisterButton } from "@/components/ui/PreRegisterButton";
-import { InstagramIcon, PhoneIcon, MailIcon, PinIcon } from "@/components/ui/Icons";
+import { InstagramIcon, PhoneIcon, MailIcon, PinIcon, TiktokIcon } from "@/components/ui/Icons";
 
 export async function Footer() {
   const { club } = await getSiteContent();
@@ -73,6 +73,14 @@ export async function Footer() {
                 @{social.instagram.handle}
               </a>
             </li>
+            {social.tiktok && (
+              <li className="flex gap-3">
+                <TiktokIcon className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+                <a href={social.tiktok} target="_blank" rel="noopener noreferrer" className="break-all hover:text-gold-light">
+                  {social.tiktok.match(/tiktok\.com\/(@[^/?#]+)/i)?.[1] ?? "TikTok"}
+                </a>
+              </li>
+            )}
           </ul>
         </div>
       </div>

@@ -396,7 +396,25 @@ export function GeneralSettingsTab({
               className={inputCls}
             />
           </div>
-          <div className="sm:col-span-2">
+          <div>
+            <label className={labelCls}>TikTok Hesabı (Boşsa gizlenir)</label>
+            <input
+              type="text"
+              value={site.club.social.tiktok ?? ""}
+              onChange={(e) => {
+                const raw = e.target.value.trim();
+                // Sadece kullanıcı adı yazılırsa (@altincag veya altincag) linke çevir
+                const tiktok =
+                  raw && !/^https?:\/\//i.test(raw) && !raw.includes("tiktok.com")
+                    ? `https://www.tiktok.com/@${raw.replace(/^@/, "")}`
+                    : raw;
+                updateSocial({ tiktok });
+              }}
+              placeholder="@kullaniciadi veya https://www.tiktok.com/@..."
+              className={inputCls}
+            />
+          </div>
+          <div>
             <label className={labelCls}>X / Twitter Linki (Boşsa gizlenir)</label>
             <input
               type="url"

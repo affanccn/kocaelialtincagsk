@@ -108,6 +108,7 @@ export type SiteContent = {
       facebook: string;
       youtube: string;
       x: string;
+      tiktok: string;
       whatsapp: string;
     };
   };
@@ -187,6 +188,7 @@ export const defaultSiteContent: SiteContent = {
       facebook: club.social.facebook,
       youtube: club.social.youtube,
       x: club.social.x,
+      tiktok: club.social.tiktok,
       whatsapp: club.social.whatsapp,
     },
   },

@@ -2,7 +2,7 @@ import { getSiteContent } from "@/lib/site-store";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { PreRegisterButton } from "@/components/ui/PreRegisterButton";
-import { InstagramIcon, MailIcon, PhoneIcon, PinIcon, WhatsappIcon } from "@/components/ui/Icons";
+import { InstagramIcon, MailIcon, PhoneIcon, PinIcon, TiktokIcon, WhatsappIcon } from "@/components/ui/Icons";
 
 export async function ContactStrip({ isFullPage = false }: { isFullPage?: boolean }) {
   const { club } = await getSiteContent();
@@ -98,6 +98,17 @@ export async function ContactStrip({ isFullPage = false }: { isFullPage?: boolea
                     >
                       TFF Sayfası
                     </a>
+                    {social.tiktok && (
+                      <a
+                        href={social.tiktok}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-chalk/20 px-4 py-1.5 text-sm text-chalk hover:border-gold hover:text-gold-light"
+                      >
+                        <TiktokIcon className="h-4 w-4 text-gold" />
+                        TikTok
+                      </a>
+                    )}
                     {social.facebook && (
                       <a
                         href={social.facebook}

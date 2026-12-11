@@ -62,6 +62,6 @@ export function organizationJsonLd(site?: SiteContent) {
       addressCountry: contact.country,
     },
     member: { "@type": "OrganizationRole", roleName: "Başkan", member: { "@type": "Person", name: club.president } },
-    sameAs: [social.instagram.url, club.tffUrl, social.facebook, social.youtube, social.x].filter(Boolean),
+    sameAs: [social.instagram.url, club.tffUrl, social.facebook, social.youtube, social.x, social.tiktok].filter(Boolean),
   };
 }
