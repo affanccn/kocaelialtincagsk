@@ -53,13 +53,28 @@ export async function MatchCenter() {
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-chalk/70">
-                  <span>
-                    {formatDate(next.date)} · {formatWeekday(next.date)} · {formatTime(next.date)}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <PinIcon className="h-4 w-4 text-gold" />
-                    {next.venue}
-                  </span>
+                  {next.hasExactTime !== false ? (
+                    <>
+                      <span>
+                        {formatDate(next.date)} · {formatWeekday(next.date)} · {formatTime(next.date)}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <PinIcon className="h-4 w-4 text-gold" />
+                        {next.venue}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span>
+                        {next.weekLabel ? `${next.weekLabel} · ` : ""}
+                        {formatDate(next.date)} · {formatWeekday(next.date)}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <PinIcon className="h-4 w-4 text-gold" />
+                        Saat &amp; stat KASKF ile açıklanacak
+                      </span>
+                    </>
+                  )}
                 </div>
 
                 <div className="mt-7 flex justify-center">
@@ -92,7 +107,10 @@ export async function MatchCenter() {
                     <p className="break-words font-display text-xl uppercase leading-tight sm:text-2xl md:text-3xl">{last.away}</p>
                   </div>
                   <p className="mt-6 text-center text-sm text-chalk/60">
-                    {last.weekLabel ? last.venue : `${formatDate(last.date)} · ${last.venue}`}
+                    {(() => {
+                      const d = formatDate(last.date);
+                      return d ? `${d} · ${last.venue}` : last.venue;
+                    })()}
                   </p>
                 </div>
               ) : (

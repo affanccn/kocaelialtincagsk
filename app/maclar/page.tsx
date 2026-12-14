@@ -9,7 +9,7 @@ import { PinIcon } from "@/components/ui/Icons";
 import { FullFixtureTable } from "@/sections/FullFixtureTable";
 import { StandingsSection } from "@/sections/StandingsSection";
 
-export const revalidate = 3600;
+export const revalidate = 300;
 
 export const metadata = buildMetadata({
   title: "Maçlar, Fikstür & Puan Durumu",
@@ -18,7 +18,7 @@ export const metadata = buildMetadata({
 });
 
 export default async function MatchesPage() {
-  const { next, upcoming, played, fullFixtures, leagues, sourceFile } = await getLiveMatches();
+  const { next, upcoming, played, fullFixtures, leagues, sourceFile, hasFutureExcel } = await getLiveMatches();
   const nextTwo = upcoming.slice(0, 2);
   const lastTwo = played.slice(0, 2);
 
@@ -39,7 +39,9 @@ export default async function MatchesPage() {
             Haftalık maç programı, son sonuçlar ve puan durumu KASKF&apos;den otomatik olarak güncellenir.
             {sourceFile && (
               <span className="mt-2 block font-condensed text-xs uppercase tracking-[0.2em] text-gold">
-                Güncel Hafta Programı: KASKF ({sourceFile})
+                {hasFutureExcel
+                  ? `Güncel Hafta Programı: KASKF (${sourceFile})`
+                  : "Haftalık saatli program bekleniyor · Sezon fikstürü aktif"}
               </span>
             )}
           </SectionHeading>
@@ -68,13 +70,28 @@ export default async function MatchesPage() {
               </div>
 
               <div className="relative mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-chalk/75">
-                <span>
-                  {formatDate(next.date)} · {formatWeekday(next.date)} · {formatTime(next.date)}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <PinIcon className="h-4 w-4 text-gold" />
-                  {next.venue}
-                </span>
+                {next.hasExactTime !== false ? (
+                  <>
+                    <span>
+                      {formatDate(next.date)} · {formatWeekday(next.date)} · {formatTime(next.date)}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <PinIcon className="h-4 w-4 text-gold" />
+                      {next.venue}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span>
+                      {next.weekLabel ? `${next.weekLabel} · ` : ""}
+                      {formatDate(next.date)} · {formatWeekday(next.date)}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <PinIcon className="h-4 w-4 text-gold" />
+                      Saat &amp; stat KASKF haftalık programıyla açıklanacak
+                    </span>
+                  </>
+                )}
               </div>
 
               <div className="relative mt-8 flex justify-center">

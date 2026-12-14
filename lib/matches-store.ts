@@ -51,7 +51,8 @@ type CachedExcelPayload = {
   upcomingFromExcel: Match[];
 };
 
-const EXCEL_TTL_MS = 1000 * 60 * 60 * 6; // 6 saat
+const EXCEL_TTL_MS = 1000 * 60 * 15; // 15 dakika
+const MATCH_GRACE_MS = 1000 * 60 * 60 * 2; // Maç başlangıcından 2 saat sonra oynanmış say
 let excelCache: CachedExcelPayload | null = null;
 
 async function fetchCachedExcel(): Promise<CachedExcelPayload> {
@@ -74,11 +75,12 @@ async function fetchCachedExcel(): Promise<CachedExcelPayload> {
 
 export type LiveMatchesData = {
   sourceFile: string | null;
-  upcoming: Array<Match & { weekLabel?: string }>;
+  hasFutureExcel: boolean;
+  upcoming: Array<Match & { weekLabel?: string; hasExactTime?: boolean }>;
   played: Array<Match & { weekLabel?: string }>;
   fullFixtures: FullFixtureRow[];
   leagues: LeagueFixtureSummary[];
-  next: Match | null;
+  next: (Match & { weekLabel?: string; hasExactTime?: boolean }) | null;
   last: (Match & { weekLabel?: string }) | null;
 };
 
@@ -93,22 +95,26 @@ export async function getLiveMatches(now = new Date()): Promise<LiveMatchesData>
     getSiteContent(),
   ]);
 
-  const customUpcoming = (site.customMatches ?? []).filter((m) => !m.score && new Date(m.date) >= now);
-  const customPlayed = (site.customMatches ?? []).filter((m) => Boolean(m.score) || new Date(m.date) < now);
+  const nowMs = now.getTime();
+  const customUpcoming = (site.customMatches ?? [])
+    .filter((m) => !m.score && new Date(m.date).getTime() + MATCH_GRACE_MS > nowMs)
+    .map((m) => ({ ...m, hasExactTime: true }));
+  const customPlayed = (site.customMatches ?? []).filter(
+    (m) => Boolean(m.score) || new Date(m.date).getTime() + MATCH_GRACE_MS <= nowMs,
+  );
 
-  // 1) Yaklaşan Maçlar: Haftalık Excel'deki saatli/statlı maçlar + panel özel maçları + ligdeki sıradaki haftalar
+  // 1) Yaklaşan Maçlar: Yalnızca gelecekteki haftalık Excel maçları + panel özel maçları + ligdeki sıradaki haftalar
   const sortedExcel = [...upcomingFromExcel].sort((a, b) => +new Date(a.date) - +new Date(b.date));
-  const futureExcel = sortedExcel.filter((m) => new Date(m.date) >= now);
-  const excelActive = futureExcel.length > 0 ? futureExcel : sortedExcel;
+  const futureExcel = sortedExcel.filter((m) => new Date(m.date).getTime() + MATCH_GRACE_MS > nowMs);
 
   // Sezon fikstüründeki her hafta için tam tarih hesaplama (Excel eşleşmesi veya aktif hafta referansı)
   const baseWeekendMs =
-    excelActive.length > 0 ? getWeekendSaturdayMs(new Date(excelActive[0].date)) : getWeekendSaturdayMs(now);
+    futureExcel.length > 0 ? getWeekendSaturdayMs(new Date(futureExcel[0].date)) : getWeekendSaturdayMs(now);
 
   const exactExcelByFixtureId = new Map<string, Match>();
   const leagueAnchor = new Map<string, { week: number; dateMs: number }>();
 
-  for (const ex of excelActive) {
+  for (const ex of sortedExcel) {
     const exCat = normCat(ex.category);
     const exHome = normTeam(ex.home);
     const exAway = normTeam(ex.away);
@@ -144,41 +150,48 @@ export async function getLiveMatches(now = new Date()): Promise<LiveMatchesData>
     return new Date(anchor.dateMs + (f.week - anchor.week) * 7 * DAY_MS).toISOString();
   };
 
-  // Excel'de zaten olan kategorilerin sıradaki lig maçını mükerrer eklememek için kontrol
-  const excelKeys = new Set(excelActive.map((m) => normCat(m.category)));
+  // Gelecekteki Excel'de zaten olan kategorilerin sıradaki lig maçını mükerrer eklememek için kontrol
+  const futureExcelCats = new Set(futureExcel.map((m) => normCat(m.category)));
 
-  const nextSeasonUnplayed: Array<Match & { weekLabel?: string }> = [];
+  const nextSeasonUnplayed: Array<Match & { weekLabel?: string; hasExactTime?: boolean }> = [];
   const seenLeagueUnplayed = new Set<string>();
   for (const fx of seasonData.fixtures) {
     if (fx.score) continue;
     if (seenLeagueUnplayed.has(fx.leagueId)) continue;
+    const iso = resolveFixtureDateIso(fx);
+    if (new Date(iso).getTime() + MATCH_GRACE_MS <= nowMs) continue;
     seenLeagueUnplayed.add(fx.leagueId);
-    if (excelKeys.has(normCat(fx.category))) continue;
+    if (futureExcelCats.has(normCat(fx.category))) continue;
     nextSeasonUnplayed.push({
       id: fx.id,
-      date: resolveFixtureDateIso(fx),
+      date: iso,
       category: fx.category,
       competition: fx.competition,
       weekLabel: fx.weekLabel,
       home: fx.home,
       away: fx.away,
       venue: `${fx.weekLabel} · KASKF`,
+      hasExactTime: false,
     });
   }
 
-  const upcoming: Array<Match & { weekLabel?: string }> = [
+  const upcoming: Array<Match & { weekLabel?: string; hasExactTime?: boolean }> = [
     ...customUpcoming,
-    ...excelActive,
+    ...futureExcel.map((m) => ({ ...m, hasExactTime: true })),
     ...nextSeasonUnplayed,
-  ];
+  ].sort((a, b) => {
+    const da = +new Date(a.date);
+    const db = +new Date(b.date);
+    if (Math.abs(da - db) > DAY_MS / 2) return da - db;
+    if (a.hasExactTime !== b.hasExactTime) return a.hasExactTime ? -1 : 1;
+    return da - db;
+  });
 
-  // 2) Oynanan Sonuçlar: Her ligin en son oynanan haftalarından geriye doğru sırala
-  // Aktif haftaya en yakın oynanmış maçlar en üstte yer alır
+  // 2) Oynanan Sonuçlar: Önce tarih (en yeni önce), ardından lig içi yakınlık ve hafta sırası
   const playedSeason = seasonData.fixtures.filter(
     (f): f is KaskfSeasonFixture & { score: { home: number; away: number } } => Boolean(f.score),
   );
 
-  // Her ligin kendi içindeki en son oynanan maçına öncelik vermek için ters sıra (son haftalar önce)
   const maxWeekByLeague = new Map<string, number>();
   for (const f of playedSeason) {
     const prev = maxWeekByLeague.get(f.leagueId) ?? 0;
@@ -186,9 +199,11 @@ export async function getLiveMatches(now = new Date()): Promise<LiveMatchesData>
   }
 
   const sortedSeasonPlayed = [...playedSeason].sort((a, b) => {
+    const dateDiff = +new Date(resolveFixtureDateIso(b)) - +new Date(resolveFixtureDateIso(a));
+    if (Math.abs(dateDiff) > DAY_MS / 2) return dateDiff;
     const distA = (maxWeekByLeague.get(a.leagueId) ?? a.week) - a.week;
     const distB = (maxWeekByLeague.get(b.leagueId) ?? b.week) - b.week;
-    if (distA !== distB) return distA - distB; // her ligin en son oynadığı maç en üstte!
+    if (distA !== distB) return distA - distB;
     return b.week - a.week;
   });
 
@@ -221,25 +236,30 @@ export async function getLiveMatches(now = new Date()): Promise<LiveMatchesData>
       dateText: formatDate(m.date),
       venue: m.venue,
     })),
-    ...excelActive
+    ...sortedExcel
       .filter((m) => {
         const c = normCat(m.category);
         return !seasonData.leagues.some((l) => l.started && normCat(l.shortLabel) === c);
       })
-      .map((m, i) => ({
-        id: m.id,
-        category: m.category,
-        competition: m.competition,
-        weekLabel: "Bu Hafta",
-        weekOrder: i + 1,
-        home: m.home,
-        away: m.away,
-        dateText: formatDate(m.date),
-        venue: m.venue,
-        isCurrentWeek: true,
-      })),
+      .map((m, i) => {
+        const isFuture = new Date(m.date).getTime() + MATCH_GRACE_MS > nowMs;
+        return {
+          id: m.id,
+          category: m.category,
+          competition: m.competition,
+          weekLabel: isFuture ? "Bu Hafta" : "Oynandı",
+          weekOrder: i + 1,
+          home: m.home,
+          away: m.away,
+          dateText: formatDate(m.date),
+          venue: m.venue,
+          isCurrentWeek: isFuture,
+        };
+      }),
     ...seasonData.fixtures.map((f) => {
       const direct = exactExcelByFixtureId.get(f.id);
+      const iso = resolveFixtureDateIso(f);
+      const fxMs = new Date(iso).getTime();
       return {
         id: f.id,
         category: f.category,
@@ -249,25 +269,21 @@ export async function getLiveMatches(now = new Date()): Promise<LiveMatchesData>
         home: f.home,
         away: f.away,
         score: f.score,
-        dateText: formatDate(resolveFixtureDateIso(f)),
+        dateText: formatDate(iso),
         venue: direct?.venue,
-        isCurrentWeek: Boolean(direct) || f.isCurrentWeek,
+        isCurrentWeek: !f.score && fxMs + MATCH_GRACE_MS > nowMs && fxMs <= baseWeekendMs + 2 * DAY_MS,
       };
     }),
   ];
 
-  // Geri sayım için yalnızca gerçek tarih/saati olan maçı (Excel veya özel maç) seç
-  const timedUpcoming = [...customUpcoming, ...excelActive].sort(
-    (a, b) => +new Date(a.date) - +new Date(b.date),
-  );
-
   return {
     sourceFile,
+    hasFutureExcel: futureExcel.length > 0,
     upcoming,
     played,
     fullFixtures,
     leagues: seasonData.leagues,
-    next: timedUpcoming[0] ?? null,
+    next: upcoming[0] ?? null,
     last: played[0] ?? null,
   };
 }

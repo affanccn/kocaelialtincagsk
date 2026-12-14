@@ -342,7 +342,7 @@ export async function getFullSeasonKaskfFixtures(): Promise<{
       try {
         const leagueUrl = `${baseUrl}?kategoriId=${cfg.kategoriId}&ligId=${resolved.ligId}`;
         const initialRes = await fetch(leagueUrl, {
-          next: { revalidate: 3600 },
+          next: { revalidate: 900 },
           headers: { "User-Agent": "Mozilla/5.0 (compatible; AltincagSK/1.0)" },
         });
         if (!initialRes.ok) {
@@ -375,7 +375,7 @@ export async function getFullSeasonKaskfFixtures(): Promise<{
             }
             try {
               const r = await fetch(`${leagueUrl}&hafta=${w}`, {
-                next: { revalidate: 21600 }, // 6 saat önbellek
+                next: { revalidate: Math.abs(w - activeWeek) <= 2 ? 900 : 3600 },
                 headers: { "User-Agent": "Mozilla/5.0 (compatible; AltincagSK/1.0)" },
               });
               if (!r.ok) return [];

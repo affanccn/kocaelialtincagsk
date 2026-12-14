@@ -4,9 +4,12 @@ import { useEffect, useState } from "react";
 import { pad } from "@/lib/utils";
 
 function diff(target: number) {
-  const ms = Math.max(0, target - Date.now());
+  const raw = target - Date.now();
+  const elapsed = -raw;
+  const ms = Math.max(0, raw);
   return {
     done: ms === 0,
+    finished: elapsed >= 4 * 3_600_000,
     d: Math.floor(ms / 86_400_000),
     h: Math.floor((ms / 3_600_000) % 24),
     m: Math.floor((ms / 60_000) % 60),
@@ -33,7 +36,11 @@ export function Countdown({ date, compact = false }: { date: string; compact?: b
   ];
 
   if (t?.done) {
-    return <p className="font-display text-3xl uppercase text-gold-light">Maç günü!</p>;
+    return (
+      <p className="font-display text-2xl uppercase text-gold-light sm:text-3xl">
+        {t.finished ? "Maç tamamlandı · Sonuç bekleniyor" : "Maç günü!"}
+      </p>
+    );
   }
 
   return (

@@ -106,6 +106,7 @@ export async function fetchLatestKaskfMatches(): Promise<{
   matches: Match[];
 }> {
   const pageRes = await fetch(KASKF_URL, {
+    next: { revalidate: 900 },
     headers: { "User-Agent": "Mozilla/5.0 (compatible; AltincagSK/1.0)" },
   });
   if (!pageRes.ok) {
@@ -121,8 +122,17 @@ export async function fetchLatestKaskfMatches(): Promise<{
     throw new Error("KASKF ana klasöründe bu haftanın Excel dosyası bulunamadı. Excel'i indirip manuel yükleyebilirsiniz.");
   }
 
-  // En son listelenen (veya en yüksek hafta numaralı) Excel'i seç
-  const latest = itemMatches[itemMatches.length - 1];
+  // En yüksek hafta numaralı Excel'i seç (eşitlikte son öğeyi koru)
+  let latest = itemMatches[itemMatches.length - 1];
+  let bestWeek = -1;
+  for (const m of itemMatches) {
+    const numMatch = m[1].match(/(\d+)/);
+    const weekNum = numMatch ? parseInt(numMatch[1], 10) : 0;
+    if (weekNum >= bestWeek) {
+      bestWeek = weekNum;
+      latest = m;
+    }
+  }
   const fileName = latest[1];
   const fileId = latest[2];
 
