@@ -124,7 +124,7 @@ async function resolveDynamicLigId(cfg: TrackedLeagueEntry): Promise<{ ligId: nu
   const baseUrl = "https://www.kaskf.org/PuanDurumuWidget/Detay";
   try {
     const res = await fetch(`${baseUrl}?kategoriId=${cfg.kategoriId}`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: 3600, tags: ["kaskf"] },
       headers: { "User-Agent": "Mozilla/5.0 (compatible; AltincagSK/1.0)" },
     });
     if (!res.ok) return null;
@@ -138,7 +138,7 @@ async function resolveDynamicLigId(cfg: TrackedLeagueEntry): Promise<{ ligId: nu
       const ligId = Number(opt[1]);
       const ligName = decodeHtml(opt[2]);
       const gRes = await fetch(`${baseUrl}?kategoriId=${cfg.kategoriId}&ligId=${ligId}`, {
-        next: { revalidate: 3600 },
+        next: { revalidate: 3600, tags: ["kaskf"] },
         headers: { "User-Agent": "Mozilla/5.0 (compatible; AltincagSK/1.0)" },
       });
       if (!gRes.ok) continue;
@@ -174,7 +174,7 @@ async function fetchLeagueStandings(cfg: TrackedLeagueEntry): Promise<LeagueStan
   const url = `${baseUrl}?kategoriId=${cfg.kategoriId}&ligId=${resolved.ligId}`;
   try {
     const res = await fetch(url, {
-      next: { revalidate: 900 },
+      next: { revalidate: 900, tags: ["kaskf"] },
       headers: { "User-Agent": "Mozilla/5.0 (compatible; AltincagSK/1.0)" },
     });
     if (!res.ok) {
@@ -227,6 +227,7 @@ export async function getAllStandings(): Promise<LeagueStandings[]> {
 export type KaskfSeasonFixture = {
   id: string;
   leagueId: string;
+  ligId: number;
   category: string;
   competition: string;
   week: number;
@@ -259,6 +260,7 @@ function tableHasAnyScore(html: string): boolean {
 function parseWeekFixtures(
   html: string,
   cfg: TrackedLeagueEntry,
+  resolvedLigId: number,
   resolvedLabel: string,
   weekNum: number,
   activeWeek: number,
@@ -295,6 +297,7 @@ function parseWeekFixtures(
     items.push({
       id: `kaskf-${cfg.id}-h${weekNum}`,
       leagueId: cfg.id,
+      ligId: resolvedLigId,
       category: cfg.shortLabel,
       competition: resolvedLabel,
       week: weekNum,
@@ -342,7 +345,7 @@ export async function getFullSeasonKaskfFixtures(): Promise<{
       try {
         const leagueUrl = `${baseUrl}?kategoriId=${cfg.kategoriId}&ligId=${resolved.ligId}`;
         const initialRes = await fetch(leagueUrl, {
-          next: { revalidate: 900 },
+          next: { revalidate: 900, tags: ["kaskf"] },
           headers: { "User-Agent": "Mozilla/5.0 (compatible; AltincagSK/1.0)" },
         });
         if (!initialRes.ok) {
@@ -364,22 +367,22 @@ export async function getFullSeasonKaskfFixtures(): Promise<{
         if (weekNums.length === 0) {
           return {
             summary: { id: cfg.id, shortLabel: cfg.shortLabel, label: resolved.label, started: true },
-            fixtures: parseWeekFixtures(initialHtml, cfg, resolved.label, 1, 1, activeWeekHasScores ? 2 : 1),
+            fixtures: parseWeekFixtures(initialHtml, cfg, resolved.ligId, resolved.label, 1, 1, activeWeekHasScores ? 2 : 1),
           };
         }
 
         const weekResults = await Promise.all(
           weekNums.map(async (w) => {
             if (w === activeWeek) {
-              return parseWeekFixtures(initialHtml, cfg, resolved.label, w, activeWeek, upcomingWeek);
+              return parseWeekFixtures(initialHtml, cfg, resolved.ligId, resolved.label, w, activeWeek, upcomingWeek);
             }
             try {
               const r = await fetch(`${leagueUrl}&hafta=${w}`, {
-                next: { revalidate: Math.abs(w - activeWeek) <= 2 ? 900 : 3600 },
+                next: { revalidate: Math.abs(w - activeWeek) <= 2 ? 900 : 3600, tags: ["kaskf"] },
                 headers: { "User-Agent": "Mozilla/5.0 (compatible; AltincagSK/1.0)" },
               });
               if (!r.ok) return [];
-              return parseWeekFixtures(await r.text(), cfg, resolved.label, w, activeWeek, upcomingWeek);
+              return parseWeekFixtures(await r.text(), cfg, resolved.ligId, resolved.label, w, activeWeek, upcomingWeek);
             } catch {
               return [];
             }

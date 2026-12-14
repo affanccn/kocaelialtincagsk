@@ -106,7 +106,7 @@ export async function fetchLatestKaskfMatches(): Promise<{
   matches: Match[];
 }> {
   const pageRes = await fetch(KASKF_URL, {
-    next: { revalidate: 900 },
+    next: { revalidate: 3600, tags: ["kaskf"] },
     headers: { "User-Agent": "Mozilla/5.0 (compatible; AltincagSK/1.0)" },
   });
   if (!pageRes.ok) {
