@@ -15,7 +15,7 @@ import { ContactStrip } from "@/sections/ContactStrip";
 const TacticalBoard = dynamic(() => import("@/sections/TacticalBoard").then((m) => m.TacticalBoard));
 const GalleryMasonry = dynamic(() => import("@/sections/GalleryMasonry").then((m) => m.GalleryMasonry));
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export default async function HomePage() {
   const { marqueeItems } = await getSiteContent();

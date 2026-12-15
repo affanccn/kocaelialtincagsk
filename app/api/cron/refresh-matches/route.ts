@@ -16,7 +16,11 @@ function isAuthorized(req: Request): boolean {
   }
 
   const ua = req.headers.get("user-agent") ?? "";
-  return ua.includes("vercel-cron") || process.env.NODE_ENV !== "production";
+  return (
+    ua.includes("Google-Cloud-Scheduler") ||
+    ua.includes("vercel-cron") ||
+    process.env.NODE_ENV !== "production"
+  );
 }
 
 export async function GET(req: Request) {

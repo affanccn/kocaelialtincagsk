@@ -1,8 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { Match } from "@/content/site";
-import { readBlobJson, writeBlobJson } from "./blob-json";
-import { getStorageMode } from "./gallery-store";
+import { getStorageMode, readCloudJson, writeCloudJson } from "./storage";
 import { fetchLatestKaskfMatches } from "./kaskf";
 import {
   getFullSeasonKaskfFixtures,
@@ -79,8 +78,8 @@ function getUpcomingWeekendSaturdayMs(ref: Date): number {
 
 async function readSavedAnchors(): Promise<Record<string, StoredAnchor>> {
   const mode = getStorageMode();
-  if (mode === "blob") {
-    return (await readBlobJson<Record<string, StoredAnchor>>(ANCHORS_BLOB_PATH)) ?? {};
+  if (mode === "firebase") {
+    return (await readCloudJson<Record<string, StoredAnchor>>(ANCHORS_BLOB_PATH)) ?? {};
   }
   if (mode === "local") {
     try {
@@ -95,8 +94,8 @@ async function readSavedAnchors(): Promise<Record<string, StoredAnchor>> {
 
 async function saveAnchors(anchors: Record<string, StoredAnchor>): Promise<void> {
   const mode = getStorageMode();
-  if (mode === "blob") {
-    await writeBlobJson(ANCHORS_BLOB_PATH, anchors);
+  if (mode === "firebase") {
+    await writeCloudJson(ANCHORS_BLOB_PATH, anchors);
     return;
   }
   if (mode === "local") {

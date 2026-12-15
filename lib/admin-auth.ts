@@ -9,7 +9,7 @@ function getSecret() {
   return process.env.ADMIN_PASSWORD?.trim() || DEFAULT_PASSWORD;
 }
 
-/** Vercel'de ADMIN_PASSWORD tanımlanmadıysa panel herkesin bildiği varsayılan şifreyle açılır. */
+/** Firebase App Hosting / ortam değişkenlerinde ADMIN_PASSWORD tanımlanmadıysa varsayılan şifre kullanılır. */
 export function isUsingDefaultPassword() {
   return !process.env.ADMIN_PASSWORD?.trim();
 }

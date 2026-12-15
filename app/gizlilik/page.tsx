@@ -59,9 +59,7 @@ export default async function PrivacyPage() {
               <p className="mt-3 leading-relaxed text-chalk/80">
                 Sitemizde kulübümüzün Instagram paylaşımlarını göstermek için <strong>Instagram</strong> yerleştirme
                 alanı ve tesis konumumuzu göstermek için <strong>Google Haritalar</strong> kullanılmaktadır. Bu
-                hizmetler kendi gizlilik politikaları çerçevesinde üçüncü taraf çerezleri kullanabilir. Ayrıca
-                sitenin ziyaret yoğunluğunu ve buton kullanımını anonim olarak ölçmek için{" "}
-                <strong>Vercel Web Analytics</strong> kullanılır; kişisel kimlik bilgisi saklanmaz.
+                hizmetler kendi gizlilik politikaları çerçevesinde üçüncü taraf çerezleri kullanabilir.
               </p>
             </Reveal>
 

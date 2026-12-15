@@ -1,8 +1,6 @@
-import { track } from "@vercel/analytics";
-
 /**
  * Ön kayıt tıklamaları için tek analitik noktası.
- * Vercel Web Analytics + varsa GA4 / GTM olaylarını besler.
+ * Varsa GA4 / Google Tag Manager olaylarını besler.
  */
 export type PreRegisterSource =
   | "header"
@@ -26,12 +24,6 @@ export function trackPreRegister(source: PreRegisterSource) {
   if (typeof window === "undefined") return;
   const w = window as AnalyticsWindow;
   const payload = { event: "pre_register_click", source };
-
-  try {
-    track("pre_register_click", { source });
-  } catch {
-    // Vercel Analytics yüklenmediyse sessizce geç
-  }
 
   w.dataLayer?.push(payload);
   w.gtag?.("event", "pre_register_click", { source });

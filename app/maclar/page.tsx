@@ -9,7 +9,7 @@ import { PinIcon } from "@/components/ui/Icons";
 import { FullFixtureTable } from "@/sections/FullFixtureTable";
 import { StandingsSection } from "@/sections/StandingsSection";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export const metadata = buildMetadata({
   title: "Maçlar, Fikstür & Puan Durumu",

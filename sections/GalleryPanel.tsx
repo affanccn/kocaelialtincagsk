@@ -209,11 +209,11 @@ export function GalleryPanel() {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-chalk/10 bg-pitch-950/75 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full border border-gold/40 bg-gold/10 px-3 py-1 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-gold-light">
-            {storageMode === "blob"
-              ? "Vercel Blob Aktif"
+            {storageMode === "firebase"
+              ? "Firebase Storage Aktif"
               : storageMode === "local"
                 ? "Yerel Depolama"
-                : "Vercel Blob Bekleniyor"}
+                : "Firebase Storage Bekleniyor"}
           </span>
           <Link
             href="/"
@@ -242,12 +242,13 @@ export function GalleryPanel() {
         </div>
       </div>
 
-      {storageMode === "unconfigured-vercel" && (
+      {storageMode === "unconfigured-cloud" && (
         <div className="rounded-2xl border border-gold/50 bg-gold/10 p-5 text-sm text-chalk">
           <p className="font-bold text-gold-light">Tek adımlık kurulum gerekli:</p>
           <p className="mt-1 text-chalk/85">
-            Vercel panelinde projenize girip <strong>Storage → Create Database → Blob (Public)</strong> oluşturup
-            bağlayın ve yeniden deploy edin.
+            Firebase Console üzerinden <strong>altincagsk</strong> projenize girip{" "}
+            <strong>Build → Storage → Get started</strong> adımıyla Firebase Storage&apos;ı etkinleştirin ve App
+            Hosting dağıtımını yenileyin.
           </p>
         </div>
       )}

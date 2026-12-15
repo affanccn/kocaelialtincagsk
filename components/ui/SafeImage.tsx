@@ -8,7 +8,7 @@ import NextImage, { type ImageProps } from "next/image";
  *  - Yazılırken yarım kalan adresler ("h", "htt...") geçersizdir.
  * Bu bileşen geçersiz adreste hiçbir şey çizmez, harici/SVG adreslerde optimizasyonu kapatır.
  */
-const BLOB_HOST = /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i;
+const CLOUD_IMAGE_HOST = /^https:\/\/(firebasestorage\.googleapis\.com|storage\.googleapis\.com)\//i;
 
 export function isRenderableImageSrc(src: unknown): boolean {
   if (typeof src !== "string") return Boolean(src);
@@ -25,7 +25,7 @@ export default function SafeImage(props: ImageProps) {
     const s = src.trim();
     const isLocal = s.startsWith("/");
     const isSvg = /\.svg(\?|#|$)/i.test(s);
-    if (isSvg || (!isLocal && !BLOB_HOST.test(s))) skipOptimization = true;
+    if (isSvg || (!isLocal && !CLOUD_IMAGE_HOST.test(s))) skipOptimization = true;
   }
 
   return <NextImage src={typeof src === "string" ? src.trim() : src} unoptimized={skipOptimization} {...rest} />;

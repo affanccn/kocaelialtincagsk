@@ -1,9 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
-import { del, put } from "@vercel/blob";
 import { gallery as staticGallery } from "@/content/site";
-import { readBlobJson, writeBlobJson } from "./blob-json";
+import {
+  deleteCloudAssetByUrl,
+  getStorageMode,
+  readCloudJson,
+  uploadCloudAsset,
+  writeCloudJson,
+  type StorageMode,
+} from "./storage";
+
+export { getStorageMode, type StorageMode };
 
 export type UploadedGalleryItem = {
   id: string;
@@ -14,24 +22,16 @@ export type UploadedGalleryItem = {
   createdAt: string;
 };
 
-export type StorageMode = "blob" | "local" | "unconfigured-vercel";
-
-const ALL_BLOB_PATH = "gallery/all-v2.json";
-const LEGACY_BLOB_PATH = "gallery/meta.json";
+const ALL_CLOUD_PATH = "gallery/all-v2.json";
+const LEGACY_CLOUD_PATH = "gallery/meta.json";
 const LOCAL_ALL_PATH = path.join(process.cwd(), "content", "gallery-all.json");
 const LOCAL_LEGACY_PATH = path.join(process.cwd(), "content", "gallery-uploads.json");
 const LOCAL_UPLOAD_DIR = path.join(process.cwd(), "public", "galeri", "uploads");
 
-export function getStorageMode(): StorageMode {
-  if (process.env.BLOB_READ_WRITE_TOKEN) return "blob";
-  if (process.env.VERCEL === "1") return "unconfigured-vercel";
-  return "local";
-}
-
-async function readJson<T>(blobPath: string, localPath: string): Promise<T | null> {
+async function readJson<T>(cloudPath: string, localPath: string): Promise<T | null> {
   const mode = getStorageMode();
-  if (mode === "blob") {
-    return readBlobJson<T>(blobPath);
+  if (mode === "firebase") {
+    return readCloudJson<T>(cloudPath);
   }
   if (mode === "local") {
     try {
@@ -46,8 +46,8 @@ async function readJson<T>(blobPath: string, localPath: string): Promise<T | nul
 
 async function saveMeta(items: UploadedGalleryItem[]) {
   const mode = getStorageMode();
-  if (mode === "blob") {
-    await writeBlobJson(ALL_BLOB_PATH, items);
+  if (mode === "firebase") {
+    await writeCloudJson(ALL_CLOUD_PATH, items);
     return;
   }
   if (mode === "local") {
@@ -57,10 +57,10 @@ async function saveMeta(items: UploadedGalleryItem[]) {
 }
 
 export async function listUploadedGallery(): Promise<UploadedGalleryItem[]> {
-  const current = await readJson<UploadedGalleryItem[]>(ALL_BLOB_PATH, LOCAL_ALL_PATH);
+  const current = await readJson<UploadedGalleryItem[]>(ALL_CLOUD_PATH, LOCAL_ALL_PATH);
   if (Array.isArray(current)) return current;
 
-  const legacy = (await readJson<UploadedGalleryItem[]>(LEGACY_BLOB_PATH, LOCAL_LEGACY_PATH)) ?? [];
+  const legacy = (await readJson<UploadedGalleryItem[]>(LEGACY_CLOUD_PATH, LOCAL_LEGACY_PATH)) ?? [];
   const seededDefaults: UploadedGalleryItem[] = staticGallery
     .filter((g): g is typeof g & { src: string } => Boolean(g.src))
     .map((g) => ({
@@ -82,8 +82,8 @@ export async function addGalleryPhoto(params: {
   ratio: number;
 }): Promise<UploadedGalleryItem> {
   const mode = getStorageMode();
-  if (mode === "unconfigured-vercel") {
-    throw new Error("Vercel Blob aktif değil. Vercel panelinden Storage > Blob ekleyin.");
+  if (mode === "unconfigured-cloud") {
+    throw new Error("Firebase Storage aktif değil. Firebase Console > Build > Storage bölümünden etkinleştirin.");
   }
 
   const ext =
@@ -97,13 +97,8 @@ export async function addGalleryPhoto(params: {
   const ratio = Number.isFinite(params.ratio) && params.ratio > 0.3 && params.ratio < 3 ? params.ratio : 1;
 
   let src = "";
-  if (mode === "blob") {
-    const blob = await put(`gallery/${id}.${ext}`, params.buffer, {
-      access: "public",
-      contentType: params.contentType,
-      addRandomSuffix: false,
-    });
-    src = blob.url;
+  if (mode === "firebase") {
+    src = await uploadCloudAsset(`gallery/${id}.${ext}`, params.buffer, params.contentType);
   } else {
     await fs.mkdir(LOCAL_UPLOAD_DIR, { recursive: true });
     const filename = `${id}.${ext}`;
@@ -127,8 +122,8 @@ export async function addGalleryPhoto(params: {
 
 export async function updateGalleryCaption(id: string, caption: string): Promise<UploadedGalleryItem | null> {
   const mode = getStorageMode();
-  if (mode === "unconfigured-vercel") {
-    throw new Error("Vercel Blob aktif değil.");
+  if (mode === "unconfigured-cloud") {
+    throw new Error("Firebase Storage aktif değil.");
   }
 
   const existing = await listUploadedGallery();
@@ -145,20 +140,16 @@ export async function updateGalleryCaption(id: string, caption: string): Promise
 
 export async function removeGalleryPhoto(id: string): Promise<boolean> {
   const mode = getStorageMode();
-  if (mode === "unconfigured-vercel") {
-    throw new Error("Vercel Blob aktif değil.");
+  if (mode === "unconfigured-cloud") {
+    throw new Error("Firebase Storage aktif değil.");
   }
 
   const existing = await listUploadedGallery();
   const target = existing.find((item) => item.id === id);
   if (!target) return false;
 
-  if (mode === "blob" && target.src.includes(".blob.vercel-storage.com")) {
-    try {
-      await del(target.src);
-    } catch {
-      // Blob zaten silinmiş olabilir
-    }
+  if (mode === "firebase" && /^https?:\/\//i.test(target.src)) {
+    await deleteCloudAssetByUrl(target.src);
   } else if (target.src.startsWith("/galeri/uploads/")) {
     const filePath = path.join(LOCAL_UPLOAD_DIR, path.basename(target.src));
     await fs.unlink(filePath).catch(() => {});

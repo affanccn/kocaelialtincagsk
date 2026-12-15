@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Barlow_Condensed, Inter } from "next/font/google";
-import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 import { club } from "@/content/site";
 import { getSiteContent } from "@/lib/site-store";
@@ -49,7 +48,7 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const site = await getSiteContent();
@@ -67,7 +66,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Footer />
           <MobileStickyCTA />
           <BallCursor />
-          <Analytics />
           <div className="grain" aria-hidden />
         </SiteContentProvider>
         <script

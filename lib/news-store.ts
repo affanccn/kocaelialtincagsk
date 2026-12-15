@@ -1,10 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
-import { del, put } from "@vercel/blob";
 import { news as staticNews, type NewsItem } from "@/content/site";
-import { readBlobJson, writeBlobJson } from "./blob-json";
-import { getStorageMode } from "./gallery-store";
+import {
+  deleteCloudAssetByUrl,
+  getStorageMode,
+  readCloudJson,
+  uploadCloudAsset,
+  writeCloudJson,
+} from "./storage";
 
 export type ManagedNewsItem = NewsItem & {
   id?: string;
@@ -12,8 +16,8 @@ export type ManagedNewsItem = NewsItem & {
   fromPanel?: boolean;
 };
 
-const ALL_BLOB_PATH = "news/all-v2.json";
-const LEGACY_BLOB_PATH = "news/meta.json";
+const ALL_CLOUD_PATH = "news/all-v2.json";
+const LEGACY_CLOUD_PATH = "news/meta.json";
 const LOCAL_ALL_PATH = path.join(process.cwd(), "content", "news-all.json");
 const LOCAL_LEGACY_PATH = path.join(process.cwd(), "content", "news-uploads.json");
 const LOCAL_UPLOAD_DIR = path.join(process.cwd(), "public", "haberler", "uploads");
@@ -42,10 +46,10 @@ function slugifyTurkish(input: string) {
   return `${base || "haber"}-${Date.now().toString(36).slice(-4)}`;
 }
 
-async function readJsonFromStore<T>(blobPath: string, localPath: string): Promise<T | null> {
+async function readJsonFromStore<T>(cloudPath: string, localPath: string): Promise<T | null> {
   const mode = getStorageMode();
-  if (mode === "blob") {
-    return readBlobJson<T>(blobPath);
+  if (mode === "firebase") {
+    return readCloudJson<T>(cloudPath);
   }
   if (mode === "local") {
     try {
@@ -60,8 +64,8 @@ async function readJsonFromStore<T>(blobPath: string, localPath: string): Promis
 
 async function saveAllNews(items: ManagedNewsItem[]) {
   const mode = getStorageMode();
-  if (mode === "blob") {
-    await writeBlobJson(ALL_BLOB_PATH, items);
+  if (mode === "firebase") {
+    await writeCloudJson(ALL_CLOUD_PATH, items);
     return;
   }
   if (mode === "local") {
@@ -75,10 +79,10 @@ async function saveAllNews(items: ManagedNewsItem[]) {
  * İlk çalıştırmada mevcut panel haberleri + varsayılan 5 haberle otomatik başlatılır.
  */
 export async function listAllManagedNews(): Promise<ManagedNewsItem[]> {
-  const all = await readJsonFromStore<ManagedNewsItem[]>(ALL_BLOB_PATH, LOCAL_ALL_PATH);
+  const all = await readJsonFromStore<ManagedNewsItem[]>(ALL_CLOUD_PATH, LOCAL_ALL_PATH);
   if (Array.isArray(all)) return all;
 
-  const legacy = (await readJsonFromStore<ManagedNewsItem[]>(LEGACY_BLOB_PATH, LOCAL_LEGACY_PATH)) ?? [];
+  const legacy = (await readJsonFromStore<ManagedNewsItem[]>(LEGACY_CLOUD_PATH, LOCAL_LEGACY_PATH)) ?? [];
   const legacySorted = [...legacy].sort((a, b) => +new Date(b.date) - +new Date(a.date));
   const staticSorted = [...staticNews].sort((a, b) => +new Date(b.date) - +new Date(a.date));
   return [...legacySorted, ...staticSorted];
@@ -96,13 +100,8 @@ export async function getNewsBySlug(slug: string): Promise<NewsItem | null> {
 async function storeNewsImage(buffer: Buffer, contentType: string, id: string): Promise<string> {
   const mode = getStorageMode();
   const ext = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
-  if (mode === "blob") {
-    const blob = await put(`news/${id}.${ext}`, buffer, {
-      access: "public",
-      contentType,
-      addRandomSuffix: false,
-    });
-    return blob.url;
+  if (mode === "firebase") {
+    return uploadCloudAsset(`news/${id}.${ext}`, buffer, contentType);
   }
   await fs.mkdir(LOCAL_UPLOAD_DIR, { recursive: true });
   const filename = `${id}.${ext}`;
@@ -121,8 +120,8 @@ export async function addNewsItem(params: {
   imageContentType?: string;
 }): Promise<ManagedNewsItem> {
   const mode = getStorageMode();
-  if (mode === "unconfigured-vercel") {
-    throw new Error("Vercel Blob aktif değil. Vercel panelinden Storage > Blob ekleyin.");
+  if (mode === "unconfigured-cloud") {
+    throw new Error("Firebase Storage aktif değil. Firebase Console > Build > Storage bölümünden etkinleştirin.");
   }
 
   const title = params.title.trim();
@@ -175,8 +174,8 @@ export async function updateNewsItem(params: {
   imageContentType?: string;
 }): Promise<ManagedNewsItem | null> {
   const mode = getStorageMode();
-  if (mode === "unconfigured-vercel") {
-    throw new Error("Vercel Blob aktif değil.");
+  if (mode === "unconfigured-cloud") {
+    throw new Error("Firebase Storage aktif değil.");
   }
 
   const existing = await listAllManagedNews();
@@ -218,8 +217,8 @@ export async function updateNewsItem(params: {
 
 export async function removeNewsItem(slug: string): Promise<boolean> {
   const mode = getStorageMode();
-  if (mode === "unconfigured-vercel") {
-    throw new Error("Vercel Blob aktif değil.");
+  if (mode === "unconfigured-cloud") {
+    throw new Error("Firebase Storage aktif değil.");
   }
 
   const existing = await listAllManagedNews();
@@ -227,12 +226,8 @@ export async function removeNewsItem(slug: string): Promise<boolean> {
   if (!target) return false;
 
   if (target.image) {
-    if (mode === "blob" && target.image.includes(".blob.vercel-storage.com")) {
-      try {
-        await del(target.image);
-      } catch {
-        // zaten silinmiş olabilir
-      }
+    if (mode === "firebase" && /^https?:\/\//i.test(target.image)) {
+      await deleteCloudAssetByUrl(target.image);
     } else if (target.image.startsWith("/haberler/uploads/")) {
       const filePath = path.join(LOCAL_UPLOAD_DIR, path.basename(target.image));
       await fs.unlink(filePath).catch(() => {});

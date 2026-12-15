@@ -7,12 +7,17 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**.public.blob.vercel-storage.com",
+        hostname: "firebasestorage.googleapis.com",
+      },
+      {
+        protocol: "https",
+        hostname: "storage.googleapis.com",
       },
     ],
   },
   experimental: {
     optimizePackageImports: ["framer-motion"],
+    serverComponentsExternalPackages: ["firebase-admin"],
   },
 };
 

@@ -10,7 +10,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
 import { ArrowIcon } from "@/components/ui/Icons";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = buildMetadata({
   title: "Haberler & Duyurular",

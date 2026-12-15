@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/utils";
 import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
 import { PreRegisterButton } from "@/components/ui/PreRegisterButton";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const item = await getNewsBySlug(params.slug);

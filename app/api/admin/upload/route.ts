@@ -2,9 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { put } from "@vercel/blob";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
-import { getStorageMode } from "@/lib/gallery-store";
+import { getStorageMode, uploadCloudAsset } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -25,9 +24,9 @@ export async function POST(req: Request) {
   }
 
   const mode = getStorageMode();
-  if (mode === "unconfigured-vercel") {
+  if (mode === "unconfigured-cloud") {
     return NextResponse.json(
-      { error: "Vercel Blob aktif değil. Vercel panelinden Storage > Blob ekleyin." },
+      { error: "Firebase Storage aktif değil. Firebase Console > Build > Storage bölümünden etkinleştirin." },
       { status: 500 },
     );
   }
@@ -56,13 +55,8 @@ export async function POST(req: Request) {
     const contentType = file.type === "image/jpg" ? "image/jpeg" : file.type;
 
     let url = "";
-    if (mode === "blob") {
-      const blob = await put(`uploads/${folder}/${filename}`, buffer, {
-        access: "public",
-        contentType,
-        addRandomSuffix: false,
-      });
-      url = blob.url;
+    if (mode === "firebase") {
+      url = await uploadCloudAsset(`uploads/${folder}/${filename}`, buffer, contentType);
     } else {
       const dir = path.join(process.cwd(), "public", "uploads", folder);
       await fs.mkdir(dir, { recursive: true });
