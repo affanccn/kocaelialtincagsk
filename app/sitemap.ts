@@ -4,14 +4,28 @@ import { absoluteUrl } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  const staticRoutes = ["/", "/kulup", "/takimlar", "/maclar", "/haberler", "/galeri", "/on-kayit", "/iletisim", "/gizlilik"];
+  const staticRoutes: Array<{
+    path: string;
+    changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
+    priority: number;
+  }> = [
+    { path: "/", changeFrequency: "daily", priority: 1.0 },
+    { path: "/on-kayit", changeFrequency: "weekly", priority: 0.95 },
+    { path: "/maclar", changeFrequency: "daily", priority: 0.9 },
+    { path: "/haberler", changeFrequency: "weekly", priority: 0.85 },
+    { path: "/takimlar", changeFrequency: "monthly", priority: 0.8 },
+    { path: "/kulup", changeFrequency: "monthly", priority: 0.8 },
+    { path: "/galeri", changeFrequency: "monthly", priority: 0.8 },
+    { path: "/iletisim", changeFrequency: "monthly", priority: 0.8 },
+    { path: "/gizlilik", changeFrequency: "yearly", priority: 0.3 },
+  ];
 
   return [
-    ...staticRoutes.map((route) => ({
-      url: absoluteUrl(route),
+    ...staticRoutes.map(({ path, changeFrequency, priority }) => ({
+      url: absoluteUrl(path),
       lastModified: now,
-      changeFrequency: route === "/" || route === "/on-kayit" ? ("weekly" as const) : ("monthly" as const),
-      priority: route === "/" ? 1 : route === "/on-kayit" ? 0.95 : 0.8,
+      changeFrequency,
+      priority,
     })),
     ...news.map((item) => {
       const d = new Date(item.date);

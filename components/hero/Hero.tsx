@@ -109,6 +109,7 @@ export function Hero() {
         </motion.p>
 
         <h1 className="flex flex-col items-center text-[clamp(3.4rem,15.5vw,12.5rem)] leading-[0.86]">
+          <span className="sr-only">Kocaeli Altınçağ Spor Kulübü — </span>
           <SplitWord text={hero.titleTop} letterClassName="text-gold-gradient drop-shadow-[0_12px_35px_rgba(0,0,0,0.6)]" />
           <SplitWord text={hero.titleBottom} className="text-chalk drop-shadow-[0_12px_35px_rgba(0,0,0,0.6)]" />
         </h1>

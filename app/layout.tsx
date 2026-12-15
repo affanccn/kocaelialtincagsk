@@ -4,7 +4,7 @@ import "./globals.css";
 import { club } from "@/content/site";
 import { defaultSiteContent } from "@/lib/site-content";
 import { SITE_URL } from "@/lib/site-url";
-import { buildMetadata, organizationJsonLd } from "@/lib/seo";
+import { buildMetadata, defaultTitle, organizationJsonLd } from "@/lib/seo";
 import { SiteContentProvider } from "@/components/providers/SiteContentProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -32,21 +32,44 @@ const body = Inter({
 });
 
 const base = buildMetadata({ path: "/" });
+const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
 
 export const metadata: Metadata = {
   ...base,
   metadataBase: new URL(SITE_URL),
-  title: { default: base.title as string, template: `%s | ${club.shortName}` },
+  title: { default: defaultTitle, template: "%s | Kocaeli Altınçağ SK" },
   applicationName: club.name,
+  creator: club.name,
+  publisher: club.officialName,
+  category: "sports",
   keywords: [
+    "Kocaeli Altınçağ Spor Kulübü",
     "Altınçağ Spor Kulübü",
-    "Kocaeli Altınçağ",
+    "Kocaeli Altınçağ SK",
+    "Altınçağ SK",
+    "Kocaeli Altınçağ Eğitim Spor Kulübü",
+    "Kocaeli Altınçağ Eğitimspor",
+    "Gebze futbol kulübü",
     "Gebze futbol okulu",
     "Gebze futbol akademisi",
+    "Pelitli Stadyumu futbol",
     "Kocaeli altyapı futbol",
-    "çocuk futbol kursu Gebze",
-    "ön kayıt",
+    "Gebze çocuk futbol kursu",
+    "KASKF puan durumu",
+    "Altınçağ SK ön kayıt",
   ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  ...(googleVerification ? { verification: { google: googleVerification } } : {}),
   authors: [{ name: club.officialName }],
   formatDetection: { telephone: true, email: true, address: true },
 };

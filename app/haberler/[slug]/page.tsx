@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { news as staticNews } from "@/content/site";
-import { buildMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, buildMetadata, newsArticleJsonLd } from "@/lib/seo";
 import { NewsDetailClient } from "@/sections/NewsDetailClient";
 
 export function generateStaticParams() {
@@ -14,9 +14,26 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     title: item.title,
     description: item.excerpt,
     path: `/haberler/${item.slug}`,
+    image: item.image,
+    type: "article",
+    publishedTime: item.date,
   });
 }
 
 export default function NewsDetailPage({ params }: { params: { slug: string } }) {
-  return <NewsDetailClient initialSlug={params.slug} />;
+  const item = staticNews.find((n) => n.slug === params.slug);
+  const breadcrumb = breadcrumbJsonLd([
+    { name: "Ana Sayfa", path: "/" },
+    { name: "Haberler", path: "/haberler" },
+    ...(item ? [{ name: item.title, path: `/haberler/${item.slug}` }] : []),
+  ]);
+  const article = item ? newsArticleJsonLd(item) : null;
+
+  return (
+    <>
+      <NewsDetailClient initialSlug={params.slug} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
+      {article && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(article) }} />}
+    </>
+  );
 }

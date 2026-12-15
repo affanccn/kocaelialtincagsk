@@ -1,15 +1,25 @@
-import { club } from "@/content/site";
-import { buildMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { GalleryMasonry } from "@/sections/GalleryMasonry";
 
 export const metadata = buildMetadata({
-  title: "Galeri",
-  description: `${club.name} antrenman, maç ve turnuva fotoğrafları.`,
+  title: "Fotoğraf Galerisi",
+  description:
+    "Kocaeli Altınçağ Spor Kulübü Gebze Pelitli Stadyumu antrenman, maç, forma ve turnuva fotoğrafları.",
   path: "/galeri",
+  keywords: [
+    "Kocaeli Altınçağ Spor Kulübü fotoğrafları",
+    "Pelitli Stadyumu antrenman",
+    "Altınçağ SK forma",
+  ],
 });
 
 export default function GalleryPage() {
+  const breadcrumb = breadcrumbJsonLd([
+    { name: "Ana Sayfa", path: "/" },
+    { name: "Galeri", path: "/galeri" },
+  ]);
+
   return (
     <div className="pt-[var(--header-h)]">
       <section className="section">
@@ -29,6 +39,7 @@ export default function GalleryPage() {
           <GalleryMasonry showHeader={false} />
         </div>
       </section>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
     </div>
   );
 }

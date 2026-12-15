@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
-import { absoluteUrl } from "@/lib/site-url";
+import { SITE_URL, absoluteUrl } from "@/lib/site-url";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/panel", "/api/"],
+      disallow: ["/panel", "/panel/", "/haberler/detay", "/haberler/detay/", "/api/"],
     },
     sitemap: absoluteUrl("/sitemap.xml"),
+    host: SITE_URL,
   };
 }

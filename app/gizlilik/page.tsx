@@ -1,5 +1,5 @@
 import { club as defaultClub } from "@/content/site";
-import { buildMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { PrivacyPageClient } from "@/sections/PrivacyPageClient";
 
 export const metadata = buildMetadata({
@@ -9,5 +9,15 @@ export const metadata = buildMetadata({
 });
 
 export default function PrivacyPage() {
-  return <PrivacyPageClient />;
+  const breadcrumb = breadcrumbJsonLd([
+    { name: "Ana Sayfa", path: "/" },
+    { name: "Gizlilik Politikası", path: "/gizlilik" },
+  ]);
+
+  return (
+    <>
+      <PrivacyPageClient />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
+    </>
+  );
 }

@@ -4,7 +4,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { GalleryPanel } from "@/sections/GalleryPanel";
 
 export const metadata: Metadata = {
-  title: `Yönetim Paneli | ${club.shortName}`,
+  title: { absolute: `Yönetim Paneli | ${club.shortName}` },
   robots: { index: false, follow: false },
 };
 
