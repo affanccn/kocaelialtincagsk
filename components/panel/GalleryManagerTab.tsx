@@ -1,10 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
-import type { UploadedGalleryItem } from "@/lib/gallery-store";
+import Image from "@/components/ui/SafeImage";
+import {
+  addGalleryPhotoToFirestore,
+  removeGalleryPhotoFromFirestore,
+  updateGalleryCaptionInFirestore,
+  type UploadedGalleryItem,
+} from "@/lib/firestore-client";
 import { CloseIcon } from "@/components/ui/Icons";
-import { compressUploadImage, inputCls, labelCls } from "./panel-utils";
+import { compressImageToDataUrl, inputCls, labelCls } from "./panel-utils";
 
 export function GalleryManagerTab({
   items,
@@ -29,21 +34,15 @@ export function GalleryManagerTab({
 
     for (const rawFile of Array.from(files)) {
       try {
-        const { file, ratio } = await compressUploadImage(rawFile);
-        const fd = new FormData();
-        fd.append("file", file);
-        fd.append("caption", caption.trim() || "Altınçağ SK");
-        fd.append("ratio", String(ratio));
-
-        const res = await fetch("/api/gallery", { method: "POST", body: fd });
-        if (!res.ok) {
-          const d = (await res.json().catch(() => ({}))) as { error?: string };
-          lastError = d.error ?? "Yüklenemedi.";
-        } else {
-          okCount++;
-        }
-      } catch {
-        lastError = "Fotoğraf işlenemedi.";
+        const { dataUrl, ratio } = await compressImageToDataUrl(rawFile);
+        await addGalleryPhotoToFirestore({
+          dataUrl,
+          caption: caption.trim() || "Altınçağ SK",
+          ratio,
+        });
+        okCount++;
+      } catch (err) {
+        lastError = err instanceof Error ? err.message : "Fotoğraf yüklenemedi.";
       }
     }
 
@@ -60,24 +59,28 @@ export function GalleryManagerTab({
   };
 
   const handleSaveCaption = async (id: string) => {
-    const res = await fetch("/api/gallery", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, caption: editCaption }),
-    });
-    if (res.ok) {
-      setEditingId(null);
-      await onReload();
-      setStatus({ type: "ok", text: "Fotoğraf açıklaması güncellendi." });
+    try {
+      const updated = await updateGalleryCaptionInFirestore(id, editCaption);
+      if (updated) {
+        setEditingId(null);
+        await onReload();
+        setStatus({ type: "ok", text: "Fotoğraf açıklaması güncellendi." });
+      }
+    } catch (err) {
+      setStatus({ type: "err", text: err instanceof Error ? err.message : "Güncellenemedi." });
     }
   };
 
   const handleDeletePhoto = async (id: string) => {
     if (!window.confirm("Bu fotoğrafı galeriden kaldırmak istiyor musunuz?")) return;
-    const res = await fetch(`/api/gallery?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-    if (res.ok) {
-      await onReload();
-      setStatus({ type: "ok", text: "Fotoğraf galeriden kaldırıldı." });
+    try {
+      const ok = await removeGalleryPhotoFromFirestore(id);
+      if (ok) {
+        await onReload();
+        setStatus({ type: "ok", text: "Fotoğraf galeriden kaldırıldı." });
+      }
+    } catch (err) {
+      setStatus({ type: "err", text: err instanceof Error ? err.message : "Silinemedi." });
     }
   };
 

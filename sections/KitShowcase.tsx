@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/SafeImage";
 import { AnimatePresence, motion } from "framer-motion";
 import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import type { KitEntry } from "@/lib/site-content";

@@ -1,0 +1,1194 @@
+{
+  "updatedAt": "2026-12-15T07:05:19.218Z",
+  "sourceFile": "015.HAFTA PROGRAM YATAY HALİ.xls",
+  "excelMatches": [
+    {
+      "id": "kaskf-2026-12-12-u12-1",
+      "date": "2026-12-12T11:00:00+03:00",
+      "category": "U12",
+      "competition": "U-12 18 Grup",
+      "home": "Dilovası Spor",
+      "away": "Altınçağ SK",
+      "venue": "Gebze Pelitli Stadı 2"
+    },
+    {
+      "id": "kaskf-2026-12-12-u17-2",
+      "date": "2026-12-12T19:00:00+03:00",
+      "category": "U17",
+      "competition": "U-17 7 Grup",
+      "home": "Altınçağ SK",
+      "away": "Darıca Kültür ve Martı Spor",
+      "venue": "Gebze Pelitli Stadı"
+    }
+  ],
+  "standings": [
+    {
+      "id": "u19",
+      "shortLabel": "U-19",
+      "label": "U-19 Ligi · 6. Grup",
+      "kategoriId": 31,
+      "ligId": 7543,
+      "rows": [
+        {
+          "rank": 1,
+          "team": "Darıcaspor",
+          "isAltincag": false,
+          "played": 5,
+          "won": 4,
+          "drawn": 1,
+          "lost": 0,
+          "goalsFor": 18,
+          "goalsAgainst": 4,
+          "goalDiff": 14,
+          "points": 13
+        },
+        {
+          "rank": 2,
+          "team": "Çayırovaspor",
+          "isAltincag": false,
+          "played": 4,
+          "won": 3,
+          "drawn": 1,
+          "lost": 0,
+          "goalsFor": 17,
+          "goalsAgainst": 8,
+          "goalDiff": 9,
+          "points": 10
+        },
+        {
+          "rank": 3,
+          "team": "Kocaeli Altınçağ Eğitimspor",
+          "isAltincag": true,
+          "played": 4,
+          "won": 3,
+          "drawn": 0,
+          "lost": 1,
+          "goalsFor": 14,
+          "goalsAgainst": 4,
+          "goalDiff": 10,
+          "points": 9
+        },
+        {
+          "rank": 4,
+          "team": "Çayırova Bld. Eğitim Ve Spor",
+          "isAltincag": false,
+          "played": 3,
+          "won": 2,
+          "drawn": 0,
+          "lost": 1,
+          "goalsFor": 17,
+          "goalsAgainst": 5,
+          "goalDiff": 12,
+          "points": 6
+        },
+        {
+          "rank": 5,
+          "team": "Dilovası Yıldızlar Spor",
+          "isAltincag": false,
+          "played": 4,
+          "won": 1,
+          "drawn": 1,
+          "lost": 2,
+          "goalsFor": 6,
+          "goalsAgainst": 14,
+          "goalDiff": -8,
+          "points": 4
+        },
+        {
+          "rank": 6,
+          "team": "Tavşanlı Spor",
+          "isAltincag": false,
+          "played": 5,
+          "won": 1,
+          "drawn": 1,
+          "lost": 3,
+          "goalsFor": 6,
+          "goalsAgainst": 16,
+          "goalDiff": -10,
+          "points": 4
+        },
+        {
+          "rank": 7,
+          "team": "Taner Aygün Yavuz Selim Spor",
+          "isAltincag": false,
+          "played": 3,
+          "won": 1,
+          "drawn": 0,
+          "lost": 2,
+          "goalsFor": 3,
+          "goalsAgainst": 6,
+          "goalDiff": -3,
+          "points": 3
+        },
+        {
+          "rank": 8,
+          "team": "Gebze Sultan Orhan Spor",
+          "isAltincag": false,
+          "played": 4,
+          "won": 1,
+          "drawn": 0,
+          "lost": 3,
+          "goalsFor": 7,
+          "goalsAgainst": 19,
+          "goalDiff": -12,
+          "points": 3
+        },
+        {
+          "rank": 9,
+          "team": "Darıca İdmanyurdu Spor",
+          "isAltincag": false,
+          "played": 4,
+          "won": 0,
+          "drawn": 0,
+          "lost": 4,
+          "goalsFor": 0,
+          "goalsAgainst": 12,
+          "goalDiff": -12,
+          "points": 0
+        }
+      ],
+      "status": "ok",
+      "kaskfUrl": "https://www.kaskf.org/PuanDurumuWidget/Detay?kategoriId=31&ligId=7543"
+    },
+    {
+      "id": "u17",
+      "shortLabel": "U-17",
+      "label": "U-17 · 7. Grup",
+      "kategoriId": 7,
+      "ligId": 7517,
+      "rows": [
+        {
+          "rank": 1,
+          "team": "Darıca Kültür Ve Martı Spor",
+          "isAltincag": false,
+          "played": 9,
+          "won": 9,
+          "drawn": 0,
+          "lost": 0,
+          "goalsFor": 53,
+          "goalsAgainst": 3,
+          "goalDiff": 50,
+          "points": 27
+        },
+        {
+          "rank": 2,
+          "team": "Darıca Kartal Gücü Spor",
+          "isAltincag": false,
+          "played": 8,
+          "won": 5,
+          "drawn": 0,
+          "lost": 3,
+          "goalsFor": 22,
+          "goalsAgainst": 11,
+          "goalDiff": 11,
+          "points": 15
+        },
+        {
+          "rank": 3,
+          "team": "Kocaeli Altınçağ Eğitimspor",
+          "isAltincag": true,
+          "played": 9,
+          "won": 3,
+          "drawn": 3,
+          "lost": 3,
+          "goalsFor": 21,
+          "goalsAgainst": 28,
+          "goalDiff": -7,
+          "points": 12
+        },
+        {
+          "rank": 4,
+          "team": "Gebze Sultan Orhan Spor",
+          "isAltincag": false,
+          "played": 8,
+          "won": 3,
+          "drawn": 2,
+          "lost": 3,
+          "goalsFor": 19,
+          "goalsAgainst": 22,
+          "goalDiff": -3,
+          "points": 11
+        },
+        {
+          "rank": 5,
+          "team": "Çayırova Güzeltepe Spor",
+          "isAltincag": false,
+          "played": 7,
+          "won": 2,
+          "drawn": 2,
+          "lost": 3,
+          "goalsFor": 15,
+          "goalsAgainst": 23,
+          "goalDiff": -8,
+          "points": 8
+        },
+        {
+          "rank": 6,
+          "team": "Gebze Balkanspor",
+          "isAltincag": false,
+          "played": 9,
+          "won": 1,
+          "drawn": 2,
+          "lost": 6,
+          "goalsFor": 18,
+          "goalsAgainst": 32,
+          "goalDiff": -14,
+          "points": 5
+        },
+        {
+          "rank": 7,
+          "team": "İzmit Kale Spor",
+          "isAltincag": false,
+          "played": 8,
+          "won": 1,
+          "drawn": 1,
+          "lost": 6,
+          "goalsFor": 14,
+          "goalsAgainst": 43,
+          "goalDiff": -29,
+          "points": 4
+        }
+      ],
+      "status": "ok",
+      "kaskfUrl": "https://www.kaskf.org/PuanDurumuWidget/Detay?kategoriId=7&ligId=7517"
+    },
+    {
+      "id": "u15",
+      "shortLabel": "U-15",
+      "label": "U-15 Ligi",
+      "kategoriId": 8,
+      "ligId": null,
+      "rows": [],
+      "status": "not_started",
+      "note": "U-15 Ligi sezonu henüz başlamadı. Lig KASKF tarafından açıklandığında puan durumu ve fikstür burada otomatik olarak yayınlanacaktır.",
+      "kaskfUrl": "https://www.kaskf.org/PuanDurumuWidget/Detay?kategoriId=8"
+    },
+    {
+      "id": "u14",
+      "shortLabel": "U-14",
+      "label": "U-14 · 13. Grup",
+      "kategoriId": 9,
+      "ligId": 7510,
+      "rows": [
+        {
+          "rank": 1,
+          "team": "Darıca Birlik Spor",
+          "isAltincag": false,
+          "played": 13,
+          "won": 11,
+          "drawn": 2,
+          "lost": 0,
+          "goalsFor": 73,
+          "goalsAgainst": 11,
+          "goalDiff": 62,
+          "points": 35
+        },
+        {
+          "rank": 2,
+          "team": "Çayırova Bulut Spor",
+          "isAltincag": false,
+          "played": 12,
+          "won": 11,
+          "drawn": 1,
+          "lost": 0,
+          "goalsFor": 57,
+          "goalsAgainst": 8,
+          "goalDiff": 49,
+          "points": 34
+        },
+        {
+          "rank": 3,
+          "team": "Genç Kale Spor",
+          "isAltincag": false,
+          "played": 12,
+          "won": 8,
+          "drawn": 1,
+          "lost": 3,
+          "goalsFor": 57,
+          "goalsAgainst": 20,
+          "goalDiff": 37,
+          "points": 25
+        },
+        {
+          "rank": 4,
+          "team": "Dilovası Belediyespor",
+          "isAltincag": false,
+          "played": 12,
+          "won": 7,
+          "drawn": 0,
+          "lost": 5,
+          "goalsFor": 32,
+          "goalsAgainst": 24,
+          "goalDiff": 8,
+          "points": 21
+        },
+        {
+          "rank": 5,
+          "team": "Çayırova Gümüşspor",
+          "isAltincag": false,
+          "played": 13,
+          "won": 6,
+          "drawn": 0,
+          "lost": 7,
+          "goalsFor": 44,
+          "goalsAgainst": 27,
+          "goalDiff": 17,
+          "points": 18
+        },
+        {
+          "rank": 6,
+          "team": "Kocaeli Altınçağ Eğitimspor",
+          "isAltincag": true,
+          "played": 13,
+          "won": 3,
+          "drawn": 1,
+          "lost": 9,
+          "goalsFor": 22,
+          "goalsAgainst": 57,
+          "goalDiff": -35,
+          "points": 10
+        },
+        {
+          "rank": 7,
+          "team": "Darıcaspor",
+          "isAltincag": false,
+          "played": 12,
+          "won": 2,
+          "drawn": 3,
+          "lost": 7,
+          "goalsFor": 19,
+          "goalsAgainst": 40,
+          "goalDiff": -21,
+          "points": 9
+        },
+        {
+          "rank": 8,
+          "team": "Gebze Denizliköyü Av. At.İht Spor",
+          "isAltincag": false,
+          "played": 13,
+          "won": 3,
+          "drawn": 2,
+          "lost": 8,
+          "goalsFor": 30,
+          "goalsAgainst": 50,
+          "goalDiff": -20,
+          "points": 8
+        },
+        {
+          "rank": 9,
+          "team": "Çayırova Fatihspor",
+          "isAltincag": false,
+          "played": 12,
+          "won": 0,
+          "drawn": 0,
+          "lost": 12,
+          "goalsFor": 4,
+          "goalsAgainst": 101,
+          "goalDiff": -97,
+          "points": 0
+        }
+      ],
+      "status": "ok",
+      "kaskfUrl": "https://www.kaskf.org/PuanDurumuWidget/Detay?kategoriId=9&ligId=7510"
+    },
+    {
+      "id": "u13",
+      "shortLabel": "U-13",
+      "label": "U-13 Ligi",
+      "kategoriId": 10,
+      "ligId": null,
+      "rows": [],
+      "status": "not_started",
+      "note": "U-13 Ligi sezonu henüz başlamadı. Lig KASKF tarafından açıklandığında puan durumu ve fikstür burada otomatik olarak yayınlanacaktır.",
+      "kaskfUrl": "https://www.kaskf.org/PuanDurumuWidget/Detay?kategoriId=10"
+    },
+    {
+      "id": "ikinci-kume",
+      "shortLabel": "2. Küme",
+      "label": "2. Küme (A Takım)",
+      "kategoriId": 3,
+      "ligId": null,
+      "rows": [],
+      "status": "not_started",
+      "note": "2. Küme sezonu henüz başlamadı. Lig KASKF tarafından açıklandığında puan durumu ve fikstür burada otomatik olarak yayınlanacaktır.",
+      "kaskfUrl": "https://www.kaskf.org/PuanDurumuWidget/Detay?kategoriId=3"
+    }
+  ],
+  "leagues": [
+    {
+      "id": "u19",
+      "shortLabel": "U-19",
+      "label": "U-19 Ligi · 6. Grup",
+      "started": true
+    },
+    {
+      "id": "u17",
+      "shortLabel": "U-17",
+      "label": "U-17 · 7. Grup",
+      "started": true
+    },
+    {
+      "id": "u15",
+      "shortLabel": "U-15",
+      "label": "U-15 Ligi",
+      "started": false,
+      "note": "U-15 Ligi sezonu henüz başlamadı. Lig KASKF tarafından açıklandığında puan durumu ve fikstür burada otomatik olarak yayınlanacaktır."
+    },
+    {
+      "id": "u14",
+      "shortLabel": "U-14",
+      "label": "U-14 · 13. Grup",
+      "started": true
+    },
+    {
+      "id": "u13",
+      "shortLabel": "U-13",
+      "label": "U-13 Ligi",
+      "started": false,
+      "note": "U-13 Ligi sezonu henüz başlamadı. Lig KASKF tarafından açıklandığında puan durumu ve fikstür burada otomatik olarak yayınlanacaktır."
+    },
+    {
+      "id": "ikinci-kume",
+      "shortLabel": "2. Küme",
+      "label": "2. Küme (A Takım)",
+      "started": false,
+      "note": "2. Küme sezonu henüz başlamadı. Lig KASKF tarafından açıklandığında puan durumu ve fikstür burada otomatik olarak yayınlanacaktır."
+    }
+  ],
+  "seasonFixtures": [
+    {
+      "id": "kaskf-u19-h1",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 1,
+      "weekLabel": "1. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Çayırovaspor",
+      "away": "Altınçağ SK",
+      "score": {
+        "home": 4,
+        "away": 3
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u19-h2",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 2,
+      "weekLabel": "2. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Tavşanlı Spor",
+      "score": {
+        "home": 5,
+        "away": 0
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u19-h3",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 3,
+      "weekLabel": "3. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Taner Aygün Yavuz Selim Spor",
+      "away": "Altınçağ SK",
+      "score": {
+        "home": 0,
+        "away": 3
+      },
+      "statusText": "Mazeretsiz Hükmen"
+    },
+    {
+      "id": "kaskf-u19-h4",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 4,
+      "weekLabel": "4. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Darıca İdmanyurdu Spor",
+      "score": {
+        "home": 3,
+        "away": 0
+      },
+      "statusText": "Mazeretli Hükmen"
+    },
+    {
+      "id": "kaskf-u19-h6",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 6,
+      "weekLabel": "6. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Darıcaspor",
+      "away": "Altınçağ SK",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u19-h7",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 7,
+      "weekLabel": "7. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Gebze Sultan Orhan Spor",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u19-h8",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 8,
+      "weekLabel": "8. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Dilovası Yıldızlar Spor",
+      "away": "Altınçağ SK",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u19-h9",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 9,
+      "weekLabel": "9. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Çayırova Bld. Eğitim Ve Spor",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u19-h10",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 10,
+      "weekLabel": "10. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Çayırovaspor",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u19-h11",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 11,
+      "weekLabel": "11. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Tavşanlı Spor",
+      "away": "Altınçağ SK",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u19-h12",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 12,
+      "weekLabel": "12. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Taner Aygün Yavuz Selim Spor",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u19-h13",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 13,
+      "weekLabel": "13. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Darıca İdmanyurdu Spor",
+      "away": "Altınçağ SK",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u19-h15",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 15,
+      "weekLabel": "15. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Darıcaspor",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u19-h16",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 16,
+      "weekLabel": "16. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Gebze Sultan Orhan Spor",
+      "away": "Altınçağ SK",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u19-h17",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 17,
+      "weekLabel": "17. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Dilovası Yıldızlar Spor",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u19-h18",
+      "leagueId": "u19",
+      "ligId": 7543,
+      "category": "U-19",
+      "competition": "U-19 Ligi · 6. Grup",
+      "week": 18,
+      "weekLabel": "18. Hafta",
+      "upcomingWeek": 6,
+      "isCurrentWeek": false,
+      "home": "Çayırova Bld. Eğitim Ve Spor",
+      "away": "Altınçağ SK",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u17-h1",
+      "leagueId": "u17",
+      "ligId": 7517,
+      "category": "U-17",
+      "competition": "U-17 · 7. Grup",
+      "week": 1,
+      "weekLabel": "1. Hafta",
+      "upcomingWeek": 11,
+      "isCurrentWeek": false,
+      "home": "Gebze Sultan Orhan Spor",
+      "away": "Altınçağ SK",
+      "score": {
+        "home": 1,
+        "away": 2
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u17-h2",
+      "leagueId": "u17",
+      "ligId": 7517,
+      "category": "U-17",
+      "competition": "U-17 · 7. Grup",
+      "week": 2,
+      "weekLabel": "2. Hafta",
+      "upcomingWeek": 11,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Gebze Balkanspor",
+      "score": {
+        "home": 3,
+        "away": 1
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u17-h3",
+      "leagueId": "u17",
+      "ligId": 7517,
+      "category": "U-17",
+      "competition": "U-17 · 7. Grup",
+      "week": 3,
+      "weekLabel": "3. Hafta",
+      "upcomingWeek": 11,
+      "isCurrentWeek": false,
+      "home": "Darıca Kültür Ve Martı Spor",
+      "away": "Altınçağ SK",
+      "score": {
+        "home": 8,
+        "away": 0
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u17-h4",
+      "leagueId": "u17",
+      "ligId": 7517,
+      "category": "U-17",
+      "competition": "U-17 · 7. Grup",
+      "week": 4,
+      "weekLabel": "4. Hafta",
+      "upcomingWeek": 11,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Çayırova Güzeltepe Spor",
+      "score": {
+        "home": 2,
+        "away": 2
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u17-h5",
+      "leagueId": "u17",
+      "ligId": 7517,
+      "category": "U-17",
+      "competition": "U-17 · 7. Grup",
+      "week": 5,
+      "weekLabel": "5. Hafta",
+      "upcomingWeek": 11,
+      "isCurrentWeek": false,
+      "home": "Darıca Kartal Gücü Spor",
+      "away": "Altınçağ SK",
+      "score": {
+        "home": 7,
+        "away": 0
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u17-h7",
+      "leagueId": "u17",
+      "ligId": 7517,
+      "category": "U-17",
+      "competition": "U-17 · 7. Grup",
+      "week": 7,
+      "weekLabel": "7. Hafta",
+      "upcomingWeek": 11,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "İzmit Kale Spor",
+      "score": {
+        "home": 8,
+        "away": 1
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u17-h8",
+      "leagueId": "u17",
+      "ligId": 7517,
+      "category": "U-17",
+      "competition": "U-17 · 7. Grup",
+      "week": 8,
+      "weekLabel": "8. Hafta",
+      "upcomingWeek": 11,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Gebze Sultan Orhan Spor",
+      "score": {
+        "home": 3,
+        "away": 3
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u17-h9",
+      "leagueId": "u17",
+      "ligId": 7517,
+      "category": "U-17",
+      "competition": "U-17 · 7. Grup",
+      "week": 9,
+      "weekLabel": "9. Hafta",
+      "upcomingWeek": 11,
+      "isCurrentWeek": false,
+      "home": "Gebze Balkanspor",
+      "away": "Altınçağ SK",
+      "score": {
+        "home": 3,
+        "away": 3
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u17-h10",
+      "leagueId": "u17",
+      "ligId": 7517,
+      "category": "U-17",
+      "competition": "U-17 · 7. Grup",
+      "week": 10,
+      "weekLabel": "10. Hafta",
+      "upcomingWeek": 11,
+      "isCurrentWeek": true,
+      "home": "Altınçağ SK",
+      "away": "Darıca Kültür Ve Martı Spor",
+      "score": {
+        "home": 0,
+        "away": 2
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u17-h11",
+      "leagueId": "u17",
+      "ligId": 7517,
+      "category": "U-17",
+      "competition": "U-17 · 7. Grup",
+      "week": 11,
+      "weekLabel": "11. Hafta",
+      "upcomingWeek": 11,
+      "isCurrentWeek": false,
+      "home": "Çayırova Güzeltepe Spor",
+      "away": "Altınçağ SK",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u17-h12",
+      "leagueId": "u17",
+      "ligId": 7517,
+      "category": "U-17",
+      "competition": "U-17 · 7. Grup",
+      "week": 12,
+      "weekLabel": "12. Hafta",
+      "upcomingWeek": 11,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Darıca Kartal Gücü Spor",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u17-h14",
+      "leagueId": "u17",
+      "ligId": 7517,
+      "category": "U-17",
+      "competition": "U-17 · 7. Grup",
+      "week": 14,
+      "weekLabel": "14. Hafta",
+      "upcomingWeek": 11,
+      "isCurrentWeek": false,
+      "home": "İzmit Kale Spor",
+      "away": "Altınçağ SK",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u14-h1",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 1,
+      "weekLabel": "1. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Çayırova Bulut Spor",
+      "score": {
+        "home": 1,
+        "away": 6
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u14-h2",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 2,
+      "weekLabel": "2. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": false,
+      "home": "Darıca Birlik Spor",
+      "away": "Altınçağ SK",
+      "score": {
+        "home": 5,
+        "away": 1
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u14-h3",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 3,
+      "weekLabel": "3. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Gebze Denizliköyü Av. At.İht Spor",
+      "score": {
+        "home": 3,
+        "away": 2
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u14-h4",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 4,
+      "weekLabel": "4. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": false,
+      "home": "Genç Kale Spor",
+      "away": "Altınçağ SK",
+      "score": {
+        "home": 6,
+        "away": 0
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u14-h5",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 5,
+      "weekLabel": "5. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Çayırova Fatihspor",
+      "score": {
+        "home": 7,
+        "away": 1
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u14-h7",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 7,
+      "weekLabel": "7. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": false,
+      "home": "Çayırova Gümüşspor",
+      "away": "Altınçağ SK",
+      "score": {
+        "home": 5,
+        "away": 3
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u14-h8",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 8,
+      "weekLabel": "8. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Dilovası Belediyespor",
+      "score": {
+        "home": 0,
+        "away": 3
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u14-h9",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 9,
+      "weekLabel": "9. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": false,
+      "home": "Darıcaspor",
+      "away": "Altınçağ SK",
+      "score": {
+        "home": 0,
+        "away": 0
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u14-h10",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 10,
+      "weekLabel": "10. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": false,
+      "home": "Çayırova Bulut Spor",
+      "away": "Altınçağ SK",
+      "score": {
+        "home": 10,
+        "away": 1
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u14-h11",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 11,
+      "weekLabel": "11. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Darıca Birlik Spor",
+      "score": {
+        "home": 0,
+        "away": 8
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u14-h12",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 12,
+      "weekLabel": "12. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": false,
+      "home": "Gebze Denizliköyü Av. At.İht Spor",
+      "away": "Altınçağ SK",
+      "score": {
+        "home": 5,
+        "away": 1
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u14-h13",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 13,
+      "weekLabel": "13. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Genç Kale Spor",
+      "score": {
+        "home": 0,
+        "away": 5
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u14-h14",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 14,
+      "weekLabel": "14. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": true,
+      "home": "Çayırova Fatihspor",
+      "away": "Altınçağ SK",
+      "score": {
+        "home": 1,
+        "away": 5
+      },
+      "statusText": "Tamamlandı"
+    },
+    {
+      "id": "kaskf-u14-h16",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 16,
+      "weekLabel": "16. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Çayırova Gümüşspor",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u14-h17",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 17,
+      "weekLabel": "17. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": false,
+      "home": "Dilovası Belediyespor",
+      "away": "Altınçağ SK",
+      "statusText": ""
+    },
+    {
+      "id": "kaskf-u14-h18",
+      "leagueId": "u14",
+      "ligId": 7510,
+      "category": "U-14",
+      "competition": "U-14 · 13. Grup",
+      "week": 18,
+      "weekLabel": "18. Hafta",
+      "upcomingWeek": 15,
+      "isCurrentWeek": false,
+      "home": "Altınçağ SK",
+      "away": "Darıcaspor",
+      "statusText": ""
+    }
+  ],
+  "anchors": {
+    "7510": {
+      "week": 13,
+      "saturdayIso": "2026-12-12T12:00:00Z"
+    },
+    "7517": {
+      "week": 10,
+      "saturdayIso": "2026-12-12T12:00:00.000Z"
+    },
+    "7543": {
+      "week": 6,
+      "saturdayIso": "2026-12-19T12:00:00Z"
+    }
+  }
+}

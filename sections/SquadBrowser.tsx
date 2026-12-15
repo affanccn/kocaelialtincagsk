@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/SafeImage";
 import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { cn } from "@/lib/utils";

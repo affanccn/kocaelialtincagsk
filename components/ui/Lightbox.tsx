@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/SafeImage";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { GalleryItem } from "@/content/site";
 import { PlaceholderImage } from "./PlaceholderImage";

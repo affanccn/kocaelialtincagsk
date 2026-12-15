@@ -1,3 +1,5 @@
+import { uploadMediaToFirestore } from "@/lib/firestore-client";
+
 export const inputCls =
   "mt-1.5 w-full rounded-xl border border-chalk/15 bg-night/85 px-3.5 py-2.5 text-base text-chalk placeholder:text-chalk/35 focus:border-gold focus:outline-none sm:text-sm";
 
@@ -5,22 +7,21 @@ export const labelCls = "block text-xs font-semibold uppercase tracking-wider te
 
 export type UploadFolder = "brand" | "kits" | "sponsors" | "staff" | "players" | "news" | "gallery";
 
-/**
- * Görseli tarayıcıda sıkıştırır.
- * PNG / SVG ise şeffaflığı korumak için PNG/SVG bırakır, büyük fotoğrafları JPEG olarak küçültür.
- */
-export async function compressUploadImage(
-  file: File,
-  opts: { maxSide?: number; preserveAlpha?: boolean } = {},
-): Promise<{ file: File; ratio: number }> {
-  if (file.type === "image/svg+xml") {
-    return { file, ratio: 1 };
-  }
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.onerror = () => reject(new Error("Görsel okunamadı."));
+    reader.readAsDataURL(blob);
+  });
+}
 
-  const maxSide = opts.maxSide ?? 1600;
-  const bitmap = await createImageBitmap(file);
-  const ratio = Number((bitmap.width / bitmap.height).toFixed(3));
-
+function encodeCanvas(
+  bitmap: ImageBitmap,
+  maxSide: number,
+  outType: "image/png" | "image/jpeg",
+  quality: number,
+): Promise<string> {
   let w = bitmap.width;
   let h = bitmap.height;
   if (w > maxSide || h > maxSide) {
@@ -37,25 +38,49 @@ export async function compressUploadImage(
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    bitmap.close();
-    return { file, ratio };
-  }
+  if (!ctx) return Promise.reject(new Error("Canvas başlatılamadı."));
   ctx.drawImage(bitmap, 0, 0, w, h);
-  bitmap.close();
+  return Promise.resolve(canvas.toDataURL(outType, outType === "image/png" ? undefined : quality));
+}
 
-  const keepPng = opts.preserveAlpha && file.type === "image/png";
-  const outType = keepPng ? "image/png" : "image/jpeg";
-  const ext = keepPng ? "png" : "jpg";
+/**
+ * Görseli tarayıcıda sıkıştırıp Firestore 1 MB sınırının rahatça altında (hedef < 680 KB) Data URL üretir.
+ */
+export async function compressImageToDataUrl(
+  file: File,
+  opts: { maxSide?: number; preserveAlpha?: boolean } = {},
+): Promise<{ dataUrl: string; ratio: number }> {
+  if (file.type === "image/svg+xml") {
+    const dataUrl = await blobToDataUrl(file);
+    if (dataUrl.length > 750_000) {
+      throw new Error("SVG dosyası çok büyük. Lütfen 500 KB altı bir dosya seçin.");
+    }
+    return { dataUrl, ratio: 1 };
+  }
 
-  const blob = await new Promise<Blob>((resolve) =>
-    canvas.toBlob((b) => resolve(b ?? file), outType, keepPng ? undefined : 0.86),
-  );
+  const maxSide = opts.maxSide ?? 1200;
+  const bitmap = await createImageBitmap(file);
+  const ratio = Number((bitmap.width / bitmap.height).toFixed(3));
+  const keepPng = Boolean(opts.preserveAlpha && file.type === "image/png");
 
-  return {
-    file: new File([blob], `upload.${ext}`, { type: outType }),
-    ratio,
-  };
+  try {
+    let dataUrl = await encodeCanvas(bitmap, maxSide, keepPng ? "image/png" : "image/jpeg", 0.82);
+
+    // Firestore doküman limiti 1 MB olduğundan büyük görselleri otomatik küçült
+    const attempts: Array<{ side: number; q: number }> = [
+      { side: maxSide, q: 0.68 },
+      { side: Math.min(maxSide, 960), q: 0.6 },
+      { side: 760, q: 0.55 },
+    ];
+    for (const step of attempts) {
+      if (dataUrl.length <= 680_000) break;
+      dataUrl = await encodeCanvas(bitmap, step.side, "image/jpeg", step.q);
+    }
+
+    return { dataUrl, ratio };
+  } finally {
+    bitmap.close();
+  }
 }
 
 export async function uploadAdminAsset(
@@ -63,15 +88,6 @@ export async function uploadAdminAsset(
   folder: UploadFolder,
   opts?: { maxSide?: number; preserveAlpha?: boolean },
 ): Promise<string> {
-  const { file } = await compressUploadImage(rawFile, opts);
-  const fd = new FormData();
-  fd.append("file", file);
-  fd.append("folder", folder);
-
-  const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-  const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-  if (!res.ok || !data.url) {
-    throw new Error(data.error ?? "Görsel yüklenemedi.");
-  }
-  return data.url;
+  const { dataUrl } = await compressImageToDataUrl(rawFile, opts);
+  return uploadMediaToFirestore(dataUrl, folder);
 }

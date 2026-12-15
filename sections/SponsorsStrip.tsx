@@ -1,6 +1,8 @@
+"use client";
+
 import Link from "next/link";
-import Image from "next/image";
-import { getSiteContent } from "@/lib/site-store";
+import Image from "@/components/ui/SafeImage";
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { BallIcon } from "@/components/ui/BallIcon";
 import { WhatsappIcon } from "@/components/ui/Icons";
 
@@ -9,11 +11,10 @@ import { WhatsappIcon } from "@/components/ui/Icons";
  * - Sponsor eklenmemişse: panelden düzenlenebilen "Sponsorlarımız Burada Yer Alacak..." metinleri döner.
  * - Panelden sponsor eklendiğinde: eklenen sponsorların logoları ve adları dönmeye başlar.
  */
-export async function SponsorsStrip() {
-  const { club, sponsorsSection } = await getSiteContent();
+export function SponsorsStrip() {
+  const { club, sponsorsSection } = useSiteContent();
   const hasSponsors = sponsorsSection.items.length > 0;
 
-  // Marquee'nin kesintisiz dönmesi için az sayıda eleman varsa çoğalt
   const sponsorItems = hasSponsors
     ? Array.from({ length: Math.max(1, Math.ceil(6 / sponsorsSection.items.length)) }, () => sponsorsSection.items).flat()
     : [];
@@ -72,7 +73,6 @@ export async function SponsorsStrip() {
 
   return (
     <section aria-label="Sponsorlar" className="border-y border-gold/30 bg-pitch-950">
-      {/* Yukarıdaki sarı/altın bant gibi dönen şerit */}
       <div className="relative flex overflow-hidden bg-gold py-4 md:py-5">
         <div
           className="flex w-max animate-marquee motion-reduce:animate-none"
@@ -83,7 +83,6 @@ export async function SponsorsStrip() {
         </div>
       </div>
 
-      {/* Alt bilgi ve sponsorluk başvuru bağlantısı */}
       <div className="container flex flex-wrap items-center justify-between gap-3 py-3.5 text-xs">
         <span className="font-condensed font-semibold uppercase tracking-[0.22em] text-gold-light">
           {sponsorsSection.emptyEyebrow}

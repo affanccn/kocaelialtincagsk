@@ -1,0 +1,46 @@
+name: Firebase Hosting & KASKF Gunluk Yayin
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    # Her sabah 07:00 TR (04:00 UTC) güncel KASKF verisiyle derle ve yayınla
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu cek
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Bagimliliklari yukle
+        run: npm ci
+
+      - name: Guncel KASKF mac ve puan durumunu cek
+        run: node scripts/fetch-kaskf.mjs
+
+      - name: Statik siteyi derle (out/)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://kocaelialtincagsk.com
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: altincagsk
+          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
+
+      - name: Firebase Hosting canli kanalina yayinla
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ALTINCAGSK }}
+          channelId: live
+          projectId: altincagsk

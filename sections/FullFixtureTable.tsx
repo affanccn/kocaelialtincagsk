@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { LeagueFixtureSummary } from "@/lib/kaskf-standings";
-import type { FullFixtureRow } from "@/lib/matches-store";
+import type { FullFixtureRow, LeagueFixtureSummary } from "@/lib/kaskf-client";
 import { cn } from "@/lib/utils";
 
 export function FullFixtureTable({

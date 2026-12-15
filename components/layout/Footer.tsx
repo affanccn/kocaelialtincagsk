@@ -1,12 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { navigation } from "@/content/site";
-import { getSiteContent } from "@/lib/site-store";
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { Logo } from "@/components/ui/Logo";
 import { PreRegisterButton } from "@/components/ui/PreRegisterButton";
 import { InstagramIcon, PhoneIcon, MailIcon, PinIcon, TiktokIcon } from "@/components/ui/Icons";
 
-export async function Footer() {
-  const { club } = await getSiteContent();
+export function Footer() {
+  const { club } = useSiteContent();
   const year = new Date().getFullYear();
   const { contact, social } = club;
   return (
@@ -17,7 +19,9 @@ export async function Footer() {
             <Logo size={72} />
             <div>
               <p className="font-display text-3xl uppercase leading-none">Altınçağ</p>
-              <p className="font-condensed text-xs font-semibold uppercase tracking-[0.3em] text-gold">Spor Kulübü · {club.city}</p>
+              <p className="font-condensed text-xs font-semibold uppercase tracking-[0.3em] text-gold">
+                Spor Kulübü · {club.city}
+              </p>
             </div>
           </div>
           <p className="mt-6 max-w-md text-chalk/60">{club.tagline}</p>
@@ -29,7 +33,12 @@ export async function Footer() {
         <nav aria-label="Alt menü" className="md:col-span-3">
           <p className="eyebrow mb-5">Menü</p>
           <ul className="grid grid-cols-2 gap-y-3 md:grid-cols-1">
-            {[{ href: "/", label: "Ana Sayfa" }, ...navigation, { href: "/on-kayit", label: "Ön Kayıt" }, { href: "/gizlilik", label: "Gizlilik" }].map((n) => (
+            {[
+              { href: "/", label: "Ana Sayfa" },
+              ...navigation,
+              { href: "/on-kayit", label: "Ön Kayıt" },
+              { href: "/gizlilik", label: "Gizlilik" },
+            ].map((n) => (
               <li key={n.href}>
                 <Link href={n.href} className="text-chalk/70 transition-colors hover:text-gold-light">
                   {n.label}

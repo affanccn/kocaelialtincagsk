@@ -1,10 +1,12 @@
-import { getSiteContent } from "@/lib/site-store";
+"use client";
+
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PreRegisterButton } from "@/components/ui/PreRegisterButton";
 import { PinIcon } from "@/components/ui/Icons";
 
-export async function TrainingSchedule() {
-  const { club, trainingSchedule, trainingScheduleNote } = await getSiteContent();
+export function TrainingSchedule() {
+  const { club, trainingSchedule, trainingScheduleNote } = useSiteContent();
   return (
     <section aria-labelledby="antrenman-programi" className="section border-t border-chalk/10">
       <div className="container">

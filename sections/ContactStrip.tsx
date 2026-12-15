@@ -1,11 +1,13 @@
-import { getSiteContent } from "@/lib/site-store";
+"use client";
+
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { PreRegisterButton } from "@/components/ui/PreRegisterButton";
 import { InstagramIcon, MailIcon, PhoneIcon, PinIcon, TiktokIcon, WhatsappIcon } from "@/components/ui/Icons";
 
-export async function ContactStrip({ isFullPage = false }: { isFullPage?: boolean }) {
-  const { club } = await getSiteContent();
+export function ContactStrip({ isFullPage = false }: { isFullPage?: boolean }) {
+  const { club } = useSiteContent();
   const { contact, social } = club;
   const mapUrl = `https://www.google.com/maps?q=${encodeURIComponent(contact.mapQuery)}&output=embed`;
 

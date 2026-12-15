@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { LeagueStandings } from "@/lib/kaskf-standings";
+import type { LeagueStandings } from "@/lib/kaskf-client";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/utils";
 

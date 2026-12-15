@@ -1,11 +1,13 @@
-import { getSiteContent } from "@/lib/site-store";
+"use client";
+
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { InstagramIcon } from "@/components/ui/Icons";
 import { InstagramEmbed } from "./InstagramEmbed";
 
-export async function InstagramSection() {
-  const { club } = await getSiteContent();
+export function InstagramSection() {
+  const { club } = useSiteContent();
   const ig = club.social.instagram;
 
   return (

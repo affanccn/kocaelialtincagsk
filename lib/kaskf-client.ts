@@ -1,108 +1,56 @@
-import fs from "node:fs/promises";
-import path from "node:path";
 import type { Match } from "@/content/site";
-import { getStorageMode, readCloudJson, writeCloudJson } from "./storage";
-import { fetchLatestKaskfMatches } from "./kaskf";
-import {
-  getFullSeasonKaskfFixtures,
-  type KaskfSeasonFixture,
-  type LeagueFixtureSummary,
-} from "./kaskf-standings";
-import { getSiteContent } from "./site-store";
+import initialKaskfRaw from "@/public/data/kaskf.json";
 import { formatDate } from "./utils";
 
-const DAY_MS = 86_400_000;
-const TR_OFFSET_MS = 3 * 3_600_000;
-const EXCEL_TTL_MS = 1000 * 60 * 60; // 1 saat (günlük cron clearMatchesCache ile anında tazeler)
-const MATCH_GRACE_MS = 2 * 3_600_000; // Saatli maçlarda başlangıçtan 2 saat sonra oynanmış say
-// Saatsiz sezon fikstürü (Cumartesi 12:00 UTC) + 33 saat = Pazar 21:00 UTC = Pazartesi 00:00 TR
-const WEEKEND_END_OFFSET_MS = 33 * 3_600_000;
+export type StandingRow = {
+  rank: number;
+  team: string;
+  isAltincag: boolean;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  goalDiff: number;
+  points: number;
+};
 
-const ANCHORS_BLOB_PATH = "kaskf/anchors.json";
-const LOCAL_ANCHORS_PATH = path.join(process.cwd(), "content", "kaskf-anchors.json");
+export type LeagueStandings = {
+  id: string;
+  shortLabel: string;
+  label: string;
+  kategoriId: number;
+  ligId: number | null;
+  rows: StandingRow[];
+  status: "ok" | "not_started" | "error";
+  note?: string;
+  kaskfUrl: string;
+};
 
-type StoredAnchor = {
+export type KaskfSeasonFixture = {
+  id: string;
+  leagueId: string;
+  ligId: number;
+  category: string;
+  competition: string;
   week: number;
-  saturdayIso: string;
+  weekLabel: string;
+  upcomingWeek: number;
+  isCurrentWeek: boolean;
+  home: string;
+  away: string;
+  score?: { home: number; away: number };
+  statusText?: string;
 };
 
-type LeagueAnchor = {
-  week: number;
-  saturdayMs: number;
+export type LeagueFixtureSummary = {
+  id: string;
+  shortLabel: string;
+  label: string;
+  started: boolean;
+  note?: string;
 };
-
-/**
- * Her ligId için doğrulanmış Cumartesi çapaları:
- * KASKF yeni hafta Excel'i veya skoru geciktirse bile hafta tarihleri hiçbir zaman kaymaz.
- */
-const KNOWN_LIG_ANCHORS: Record<number, StoredAnchor> = {
-  7543: { week: 6, saturdayIso: "2026-12-19T12:00:00Z" }, // U-19 Ligi · 6. Grup
-  7517: { week: 10, saturdayIso: "2026-12-12T12:00:00Z" }, // U-17 · 7. Grup (015. Hafta Excel doğrulamalı)
-  7510: { week: 13, saturdayIso: "2026-12-12T12:00:00Z" }, // U-14 · 13. Grup
-};
-
-function normCat(s: string): string {
-  return s.toLocaleUpperCase("tr-TR").replace(/[^A-Z0-9ÇĞİÖŞÜ]/g, "");
-}
-
-function normTeam(s: string): string {
-  return s
-    .toLocaleLowerCase("tr-TR")
-    .trim()
-    .replace(/\s+(sk|fk)$/i, "")
-    .replace(/[^a-z0-9çğıöşü]/g, "")
-    .replace(/kulübü|kulubu|spor/g, "");
-}
-
-/** Verilen tarihin Türkiye takvimine (UTC+3) göre bulunduğu haftanın Cumartesi gününü (12:00 UTC) döndürür. */
-function getWeekendSaturdayMs(ref: Date): number {
-  const trDate = new Date(ref.getTime() + TR_OFFSET_MS);
-  const y = trDate.getUTCFullYear();
-  const m = trDate.getUTCMonth();
-  const d = trDate.getUTCDate();
-  const day = trDate.getUTCDay(); // 0=Paz, 1=Pzt, ..., 6=Cmt
-  const offsetDays = day === 0 ? -1 : 6 - day;
-  return Date.UTC(y, m, d + offsetDays, 12, 0, 0);
-}
-
-/** Türkiye saatine göre yaklaşan hafta sonunun Cumartesi gününü (12:00 UTC) döndürür. */
-function getUpcomingWeekendSaturdayMs(ref: Date): number {
-  const trDate = new Date(ref.getTime() + TR_OFFSET_MS);
-  const day = trDate.getUTCDay();
-  const hour = trDate.getUTCHours();
-  const satMs = getWeekendSaturdayMs(ref);
-  if (day === 6 && hour >= 20) return satMs + 7 * DAY_MS;
-  if (day === 0 && hour >= 19) return satMs + 7 * DAY_MS;
-  return satMs;
-}
-
-async function readSavedAnchors(): Promise<Record<string, StoredAnchor>> {
-  const mode = getStorageMode();
-  if (mode === "firebase") {
-    return (await readCloudJson<Record<string, StoredAnchor>>(ANCHORS_BLOB_PATH)) ?? {};
-  }
-  if (mode === "local") {
-    try {
-      const raw = await fs.readFile(LOCAL_ANCHORS_PATH, "utf8");
-      return JSON.parse(raw) as Record<string, StoredAnchor>;
-    } catch {
-      return {};
-    }
-  }
-  return {};
-}
-
-async function saveAnchors(anchors: Record<string, StoredAnchor>): Promise<void> {
-  const mode = getStorageMode();
-  if (mode === "firebase") {
-    await writeCloudJson(ANCHORS_BLOB_PATH, anchors);
-    return;
-  }
-  if (mode === "local") {
-    await fs.mkdir(path.dirname(LOCAL_ANCHORS_PATH), { recursive: true });
-    await fs.writeFile(LOCAL_ANCHORS_PATH, JSON.stringify(anchors, null, 2), "utf8");
-  }
-}
 
 export type FullFixtureRow = {
   id: string;
@@ -118,35 +66,15 @@ export type FullFixtureRow = {
   isCurrentWeek?: boolean;
 };
 
-type CachedExcelPayload = {
-  fetchedAt: number;
+export type KaskfSnapshot = {
+  updatedAt: string;
   sourceFile: string | null;
-  upcomingFromExcel: Match[];
+  excelMatches: Match[];
+  standings: LeagueStandings[];
+  leagues: LeagueFixtureSummary[];
+  seasonFixtures: KaskfSeasonFixture[];
+  anchors?: Record<string, { week: number; saturdayIso: string }>;
 };
-
-let excelCache: CachedExcelPayload | null = null;
-
-export function clearMatchesCache(): void {
-  excelCache = null;
-}
-
-async function fetchCachedExcel(): Promise<CachedExcelPayload> {
-  if (excelCache && Date.now() - excelCache.fetchedAt < EXCEL_TTL_MS) {
-    return excelCache;
-  }
-  try {
-    const res = await fetchLatestKaskfMatches();
-    const payload: CachedExcelPayload = {
-      fetchedAt: Date.now(),
-      sourceFile: res.fileName,
-      upcomingFromExcel: res.matches,
-    };
-    if (res.matches.length > 0) excelCache = payload;
-    return payload;
-  } catch {
-    return { fetchedAt: Date.now(), sourceFile: null, upcomingFromExcel: [] };
-  }
-}
 
 export type LiveMatchesData = {
   sourceFile: string | null;
@@ -159,45 +87,87 @@ export type LiveMatchesData = {
   last: (Match & { weekLabel?: string }) | null;
 };
 
-/**
- * Ana sayfa ve /maclar sayfası için canlı otomatik fikstür, en son oynanan maç sonuçları
- * ve sezonun tüm hafta maçlarını döndürür.
- */
-export async function getLiveMatches(
+export const INITIAL_KASKF_SNAPSHOT = initialKaskfRaw as unknown as KaskfSnapshot;
+
+const DAY_MS = 86_400_000;
+const TR_OFFSET_MS = 3 * 3_600_000;
+const MATCH_GRACE_MS = 2 * 3_600_000;
+const WEEKEND_END_OFFSET_MS = 33 * 3_600_000;
+
+const KNOWN_LIG_ANCHORS: Record<number, { week: number; saturdayIso: string }> = {
+  7543: { week: 6, saturdayIso: "2026-12-19T12:00:00Z" },
+  7517: { week: 10, saturdayIso: "2026-12-12T12:00:00Z" },
+  7510: { week: 13, saturdayIso: "2026-12-12T12:00:00Z" },
+};
+
+function normCat(s: string): string {
+  return s.toLocaleUpperCase("tr-TR").replace(/[^A-Z0-9ÇĞİÖŞÜ]/g, "");
+}
+
+function normTeam(s: string): string {
+  return s
+    .toLocaleLowerCase("tr-TR")
+    .trim()
+    .replace(/\s+(sk|fk)$/i, "")
+    .replace(/[^a-z0-9çğıöşü]/g, "")
+    .replace(/kulübü|kulubu|spor/g, "");
+}
+
+function getWeekendSaturdayMs(ref: Date): number {
+  const trDate = new Date(ref.getTime() + TR_OFFSET_MS);
+  const y = trDate.getUTCFullYear();
+  const m = trDate.getUTCMonth();
+  const d = trDate.getUTCDate();
+  const day = trDate.getUTCDay();
+  const offsetDays = day === 0 ? -1 : 6 - day;
+  return Date.UTC(y, m, d + offsetDays, 12, 0, 0);
+}
+
+function getUpcomingWeekendSaturdayMs(ref: Date): number {
+  const trDate = new Date(ref.getTime() + TR_OFFSET_MS);
+  const day = trDate.getUTCDay();
+  const hour = trDate.getUTCHours();
+  const satMs = getWeekendSaturdayMs(ref);
+  if (day === 6 && hour >= 20) return satMs + 7 * DAY_MS;
+  if (day === 0 && hour >= 19) return satMs + 7 * DAY_MS;
+  return satMs;
+}
+
+export async function fetchKaskfSnapshot(): Promise<KaskfSnapshot | null> {
+  try {
+    const res = await fetch(`/data/kaskf.json?t=${Math.floor(Date.now() / 300_000)}`);
+    if (!res.ok) return null;
+    return (await res.json()) as KaskfSnapshot;
+  } catch {
+    return null;
+  }
+}
+
+export function computeLiveMatches(
+  snapshot: KaskfSnapshot,
+  customMatches: Match[] = [],
   now = new Date(),
-  opts: { forceFresh?: boolean; persistAnchors?: boolean } = {},
-): Promise<LiveMatchesData> {
-  if (opts.forceFresh) clearMatchesCache();
-
-  const [{ sourceFile, upcomingFromExcel }, seasonData, site, savedAnchors] = await Promise.all([
-    fetchCachedExcel(),
-    getFullSeasonKaskfFixtures(),
-    getSiteContent(),
-    readSavedAnchors(),
-  ]);
-
+): LiveMatchesData {
   const nowMs = now.getTime();
-  const customUpcoming = (site.customMatches ?? [])
+  const customUpcoming = customMatches
     .filter((m) => !m.score && new Date(m.date).getTime() + MATCH_GRACE_MS > nowMs)
     .map((m) => ({ ...m, hasExactTime: true }));
-  const customPlayed = (site.customMatches ?? []).filter(
+  const customPlayed = customMatches.filter(
     (m) => Boolean(m.score) || new Date(m.date).getTime() + MATCH_GRACE_MS <= nowMs,
   );
 
-  // 1) Yaklaşan Maçlar: Yalnızca gelecekteki haftalık Excel maçları + panel özel maçları + ligdeki sıradaki haftalar
-  const sortedExcel = [...upcomingFromExcel].sort((a, b) => +new Date(a.date) - +new Date(b.date));
+  const sortedExcel = [...(snapshot.excelMatches ?? [])].sort((a, b) => +new Date(a.date) - +new Date(b.date));
   const futureExcel = sortedExcel.filter((m) => new Date(m.date).getTime() + MATCH_GRACE_MS > nowMs);
 
   const baseWeekendMs =
     futureExcel.length > 0 ? getWeekendSaturdayMs(new Date(futureExcel[0].date)) : getUpcomingWeekendSaturdayMs(now);
 
-  // Bilinen + depodan okunan kalıcı ligId çapaları
-  const persistedAnchorsByLigId = new Map<number, LeagueAnchor>();
+  const persistedAnchorsByLigId = new Map<number, { week: number; saturdayMs: number }>();
   for (const [k, v] of Object.entries(KNOWN_LIG_ANCHORS)) {
     const satMs = new Date(v.saturdayIso).getTime();
     if (!Number.isNaN(satMs)) persistedAnchorsByLigId.set(Number(k), { week: v.week, saturdayMs: satMs });
   }
-  for (const [k, v] of Object.entries(savedAnchors)) {
+  for (const [k, v] of Object.entries(snapshot.anchors ?? {})) {
     const ligId = Number(k);
     const satMs = v?.saturdayIso ? new Date(v.saturdayIso).getTime() : NaN;
     if (Number.isFinite(ligId) && Number.isFinite(v?.week) && !Number.isNaN(satMs)) {
@@ -205,48 +175,32 @@ export async function getLiveMatches(
     }
   }
 
-  const exactExcelByFixtureId = new Map<string, Match>();
-  const leagueAnchor = new Map<string, LeagueAnchor>();
-  const discoveredStoredAnchors: Record<string, StoredAnchor> = {};
+  const seasonFixtures = snapshot.seasonFixtures ?? [];
+  const leagues = snapshot.leagues ?? [];
 
-  // Çapa önceliği 1: Canlı Excel eşleşmesi
+  const exactExcelByFixtureId = new Map<string, Match>();
+  const leagueAnchor = new Map<string, { week: number; saturdayMs: number }>();
+
   for (const ex of sortedExcel) {
     const exCat = normCat(ex.category);
     const exHome = normTeam(ex.home);
     const exAway = normTeam(ex.away);
-
-    const candidates = seasonData.fixtures.filter(
+    const candidates = seasonFixtures.filter(
       (f) => normCat(f.category) === exCat && normTeam(f.home) === exHome && normTeam(f.away) === exAway,
     );
     const matched = candidates.find((f) => !f.score) ?? candidates[0];
     if (matched) {
       exactExcelByFixtureId.set(matched.id, ex);
-      const satMs = getWeekendSaturdayMs(new Date(ex.date));
       if (!leagueAnchor.has(matched.leagueId)) {
         leagueAnchor.set(matched.leagueId, {
           week: matched.week,
-          saturdayMs: satMs,
+          saturdayMs: getWeekendSaturdayMs(new Date(ex.date)),
         });
       }
-      discoveredStoredAnchors[String(matched.ligId)] = {
-        week: matched.week,
-        saturdayIso: new Date(satMs).toISOString(),
-      };
     }
   }
 
-  if (opts.persistAnchors && Object.keys(discoveredStoredAnchors).length > 0) {
-    const nextStored = { ...savedAnchors, ...discoveredStoredAnchors };
-    const changed = Object.entries(discoveredStoredAnchors).some(
-      ([k, v]) => savedAnchors[k]?.week !== v.week || savedAnchors[k]?.saturdayIso !== v.saturdayIso,
-    );
-    if (changed) {
-      await saveAnchors(nextStored).catch(() => {});
-    }
-  }
-
-  // Çapa önceliği 2: Bilinen / kaydedilmiş ligId çapası, yoksa aktif hafta fallback'i
-  for (const f of seasonData.fixtures) {
+  for (const f of seasonFixtures) {
     if (!leagueAnchor.has(f.leagueId)) {
       const saved = persistedAnchorsByLigId.get(f.ligId);
       leagueAnchor.set(
@@ -266,18 +220,17 @@ export async function getLiveMatches(
     return new Date(anchor.saturdayMs + (f.week - anchor.week) * 7 * DAY_MS).toISOString();
   };
 
-  const isSeasonFixturePast = (f: KaskfSeasonFixture, iso: string, direct?: Match): boolean => {
+  const isSeasonFixturePast = (_f: KaskfSeasonFixture, iso: string, direct?: Match): boolean => {
     const ms = new Date(iso).getTime();
     if (direct) return ms + MATCH_GRACE_MS <= nowMs;
     return ms + WEEKEND_END_OFFSET_MS <= nowMs;
   };
 
-  // Gelecekteki Excel'de zaten olan kategorilerin sıradaki lig maçını mükerrer eklememek için kontrol
   const futureExcelCats = new Set(futureExcel.map((m) => normCat(m.category)));
-
   const nextSeasonUnplayed: Array<Match & { weekLabel?: string; hasExactTime?: boolean }> = [];
   const seenLeagueUnplayed = new Set<string>();
-  for (const fx of seasonData.fixtures) {
+
+  for (const fx of seasonFixtures) {
     if (fx.score) continue;
     if (seenLeagueUnplayed.has(fx.leagueId)) continue;
     const direct = exactExcelByFixtureId.get(fx.id);
@@ -310,11 +263,9 @@ export async function getLiveMatches(
     return da - db;
   });
 
-  // 2) Oynanan Sonuçlar: Önce tarih (en yeni önce), ardından lig içi yakınlık ve hafta sırası
-  const playedSeason = seasonData.fixtures.filter(
+  const playedSeason = seasonFixtures.filter(
     (f): f is KaskfSeasonFixture & { score: { home: number; away: number } } => Boolean(f.score),
   );
-
   const maxWeekByLeague = new Map<string, number>();
   for (const f of playedSeason) {
     const prev = maxWeekByLeague.get(f.leagueId) ?? 0;
@@ -345,9 +296,8 @@ export async function getLiveMatches(
   const sortedCustomPlayed = [...customPlayed].sort((a, b) => +new Date(b.date) - +new Date(a.date));
   const played = [...sortedCustomPlayed, ...kaskfPlayed];
 
-  // 3) Tüm Fikstür Tablosu (sağ sütun için tüm sezon haftaları + haftalık Excel U12 vb. + özel maçlar)
   const fullFixtures: FullFixtureRow[] = [
-    ...(site.customMatches ?? []).map((m, i) => ({
+    ...customMatches.map((m, i) => ({
       id: m.id,
       category: m.category,
       competition: m.competition,
@@ -362,7 +312,7 @@ export async function getLiveMatches(
     ...sortedExcel
       .filter((m) => {
         const c = normCat(m.category);
-        return !seasonData.leagues.some((l) => l.started && normCat(l.shortLabel) === c);
+        return !leagues.some((l) => l.started && normCat(l.shortLabel) === c);
       })
       .map((m, i) => {
         const isFuture = new Date(m.date).getTime() + MATCH_GRACE_MS > nowMs;
@@ -379,7 +329,7 @@ export async function getLiveMatches(
           isCurrentWeek: isFuture,
         };
       }),
-    ...seasonData.fixtures.map((f) => {
+    ...seasonFixtures.map((f) => {
       const direct = exactExcelByFixtureId.get(f.id);
       const iso = resolveFixtureDateIso(f);
       const fxMs = new Date(iso).getTime();
@@ -401,12 +351,12 @@ export async function getLiveMatches(
   ];
 
   return {
-    sourceFile,
+    sourceFile: snapshot.sourceFile,
     hasFutureExcel: futureExcel.length > 0,
     upcoming,
     played,
     fullFixtures,
-    leagues: seasonData.leagues,
+    leagues,
     next: upcoming[0] ?? null,
     last: played[0] ?? null,
   };

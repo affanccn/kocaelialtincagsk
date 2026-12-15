@@ -2,12 +2,17 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/ui/SafeImage";
 import type { NewsItem } from "@/content/site";
-import type { ManagedNewsItem } from "@/lib/news-store";
+import {
+  addNewsToFirestore,
+  removeNewsFromFirestore,
+  updateNewsInFirestore,
+  type ManagedNewsItem,
+} from "@/lib/firestore-client";
 import { CloseIcon } from "@/components/ui/Icons";
 import { formatDate } from "@/lib/utils";
-import { compressUploadImage, inputCls, labelCls } from "./panel-utils";
+import { compressImageToDataUrl, inputCls, labelCls } from "./panel-utils";
 
 const NEWS_CATEGORIES: NewsItem["category"][] = ["Duyuru", "Akademi", "Maç", "Kulüp"];
 
@@ -65,36 +70,44 @@ export function NewsManagerTab({
     setStatus(null);
 
     try {
-      const fd = new FormData();
-      if (editingSlug) fd.append("slug", editingSlug);
-      fd.append("title", title);
-      fd.append("category", category);
-      fd.append("date", date);
-      fd.append("excerpt", excerpt);
-      fd.append("body", body);
-      if (removeImage) fd.append("removeImage", "true");
-      else if (existingImage) fd.append("imageUrl", existingImage);
-
+      let imageDataUrl: string | undefined;
       if (coverFile) {
-        const { file } = await compressUploadImage(coverFile);
-        fd.append("file", file);
+        const compressed = await compressImageToDataUrl(coverFile);
+        imageDataUrl = compressed.dataUrl;
       }
 
-      const res = await fetch("/api/news", {
-        method: editingSlug ? "PUT" : "POST",
-        body: fd,
-      });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) {
-        setStatus({ type: "err", text: data.error ?? "İşlem başarısız oldu." });
-      } else {
-        const wasEdit = Boolean(editingSlug);
+      if (editingSlug) {
+        const updated = await updateNewsInFirestore({
+          slug: editingSlug,
+          title,
+          category,
+          date,
+          excerpt,
+          bodyText: body,
+          imageUrl: existingImage || undefined,
+          removeImage,
+          imageDataUrl,
+        });
+        if (!updated) throw new Error("Haber bulunamadı.");
         resetForm();
         await onReload();
-        setStatus({ type: "ok", text: wasEdit ? "Haber güncellendi!" : "Yeni haber yayınlandı!" });
+        setStatus({ type: "ok", text: "Haber güncellendi!" });
+      } else {
+        await addNewsToFirestore({
+          title,
+          category,
+          date,
+          excerpt,
+          bodyText: body,
+          imageUrl: existingImage || undefined,
+          imageDataUrl,
+        });
+        resetForm();
+        await onReload();
+        setStatus({ type: "ok", text: "Yeni haber yayınlandı!" });
       }
-    } catch {
-      setStatus({ type: "err", text: "Bağlantı hatası oluştu." });
+    } catch (err) {
+      setStatus({ type: "err", text: err instanceof Error ? err.message : "İşlem başarısız oldu." });
     } finally {
       setSaving(false);
     }
@@ -102,11 +115,15 @@ export function NewsManagerTab({
 
   const handleDelete = async (slug: string, itemTitle: string) => {
     if (!window.confirm(`"${itemTitle}" haberini silmek istediğinize emin misiniz?`)) return;
-    const res = await fetch(`/api/news?slug=${encodeURIComponent(slug)}`, { method: "DELETE" });
-    if (res.ok) {
-      if (editingSlug === slug) resetForm();
-      await onReload();
-      setStatus({ type: "ok", text: "Haber silindi." });
+    try {
+      const ok = await removeNewsFromFirestore(slug);
+      if (ok) {
+        if (editingSlug === slug) resetForm();
+        await onReload();
+        setStatus({ type: "ok", text: "Haber silindi." });
+      }
+    } catch (err) {
+      setStatus({ type: "err", text: err instanceof Error ? err.message : "Haber silinemedi." });
     }
   };
 

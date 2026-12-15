@@ -1,11 +1,13 @@
+"use client";
+
 import Link from "next/link";
-import { getSiteContent } from "@/lib/site-store";
+import { useSiteContent } from "@/components/providers/SiteContentProvider";
 import { PreRegisterButton } from "@/components/ui/PreRegisterButton";
 import { Reveal } from "@/components/ui/Reveal";
 
 /** Ana sayfadaki yüksek kontrastlı ön kayıt CTA bandı. */
-export async function PreRegisterBand() {
-  const { preRegisterBand } = await getSiteContent();
+export function PreRegisterBand() {
+  const { preRegisterBand } = useSiteContent();
 
   return (
     <section aria-label="Ön kayıt çağrısı" className="relative overflow-hidden border-y border-gold/25 bg-pitch-900 py-16 md:py-24">

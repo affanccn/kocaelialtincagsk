@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Anton, Barlow_Condensed, Inter } from "next/font/google";
 import "./globals.css";
 import { club } from "@/content/site";
-import { getSiteContent } from "@/lib/site-store";
+import { defaultSiteContent } from "@/lib/site-content";
 import { SITE_URL } from "@/lib/site-url";
 import { buildMetadata, organizationJsonLd } from "@/lib/seo";
 import { SiteContentProvider } from "@/components/providers/SiteContentProvider";
@@ -38,7 +38,15 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: base.title as string, template: `%s | ${club.shortName}` },
   applicationName: club.name,
-  keywords: ["Altınçağ Spor Kulübü", "Kocaeli Altınçağ", "Gebze futbol okulu", "Gebze futbol akademisi", "Kocaeli altyapı futbol", "çocuk futbol kursu Gebze", "ön kayıt"],
+  keywords: [
+    "Altınçağ Spor Kulübü",
+    "Kocaeli Altınçağ",
+    "Gebze futbol okulu",
+    "Gebze futbol akademisi",
+    "Kocaeli altyapı futbol",
+    "çocuk futbol kursu Gebze",
+    "ön kayıt",
+  ],
   authors: [{ name: club.officialName }],
   formatDetection: { telephone: true, email: true, address: true },
 };
@@ -48,15 +56,11 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export const revalidate = 3600;
-
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const site = await getSiteContent();
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="tr" className={`${display.variable} ${condensed.variable} ${body.variable}`}>
       <body>
-        <SiteContentProvider value={site}>
+        <SiteContentProvider value={defaultSiteContent}>
           <Loader />
           <ScrollPitch />
           <Header />
@@ -70,7 +74,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </SiteContentProvider>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd(site)) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd(defaultSiteContent)) }}
         />
       </body>
     </html>

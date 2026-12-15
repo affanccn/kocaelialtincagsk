@@ -1,6 +1,10 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { getAllNews } from "@/lib/news-store";
+import Image from "@/components/ui/SafeImage";
+import { news as staticNews, type NewsItem } from "@/content/site";
+import { fetchAllNewsFromFirestore } from "@/lib/firestore-client";
 import { formatDate } from "@/lib/utils";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TiltCard } from "@/components/ui/TiltCard";
@@ -8,8 +12,23 @@ import { Reveal } from "@/components/ui/Reveal";
 import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
 import { ArrowIcon } from "@/components/ui/Icons";
 
-export async function NewsPreview({ limit = 3 }: { limit?: number }) {
-  const all = await getAllNews();
+const INITIAL_NEWS: NewsItem[] = [...staticNews].sort((a, b) => +new Date(b.date) - +new Date(a.date));
+
+export function NewsPreview({ limit = 3 }: { limit?: number }) {
+  const [all, setAll] = useState<NewsItem[]>(INITIAL_NEWS);
+
+  useEffect(() => {
+    let alive = true;
+    fetchAllNewsFromFirestore()
+      .then((items) => {
+        if (alive && items.length > 0) setAll(items);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   const items = all.slice(0, limit);
 
   return (
@@ -58,7 +77,9 @@ export async function NewsPreview({ limit = 3 }: { limit?: number }) {
                     <div className="flex items-center justify-between gap-2 text-xs text-chalk/55">
                       <time dateTime={item.date}>{formatDate(item.date)}</time>
                     </div>
-                    <h3 className="mt-3 text-3xl text-chalk transition-colors group-hover:text-gold-light">{item.title}</h3>
+                    <h3 className="mt-3 text-3xl text-chalk transition-colors group-hover:text-gold-light">
+                      {item.title}
+                    </h3>
                     <p className="mt-3 flex-1 text-sm leading-relaxed text-chalk/70">{item.excerpt}</p>
                     <span className="mt-5 inline-flex items-center gap-2 font-condensed text-sm font-bold uppercase tracking-[0.18em] text-gold">
                       Devamını Oku

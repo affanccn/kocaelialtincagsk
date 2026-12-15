@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/ui/SafeImage";
 import { gallery, type GalleryItem } from "@/content/site";
+import { fetchGalleryFromFirestore } from "@/lib/firestore-client";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
 import { Lightbox } from "@/components/ui/Lightbox";
@@ -15,11 +16,10 @@ export function GalleryMasonry({ limit, showHeader = true }: { limit?: number; s
 
   useEffect(() => {
     let alive = true;
-    fetch("/api/gallery", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : { items: [] }))
-      .then((data: { items?: GalleryItem[] }) => {
-        if (alive && Array.isArray(data.items)) {
-          setUploaded(data.items);
+    fetchGalleryFromFirestore()
+      .then((items) => {
+        if (alive && Array.isArray(items)) {
+          setUploaded(items);
         }
       })
       .catch(() => {});
